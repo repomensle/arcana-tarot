@@ -286,23 +286,23 @@ export const App: React.FC = () => {
     nextSlotIndex >= 0 && spread.slots[nextSlotIndex] ? spread.slots[nextSlotIndex].label : '已完成抽牌';
 
   return (
-    <div className="tarot-table-bg flex h-[100dvh] w-full flex-col overflow-hidden text-[#f0ebe1]">
-      {/* Top Ceremonial Navigation Bar: true 3-column centered desktop grid + balanced 2-row iPhone layout + iOS safe-area top */}
-      <header className="relative z-30 flex shrink-0 flex-col gap-2 border-b border-[#c8a96e]/12 bg-[#0b0e14]/72 px-3 pt-[max(0.625rem,env(safe-area-inset-top))] pb-2.5 backdrop-blur-xl sm:grid sm:grid-cols-[1fr_auto_1fr] sm:items-center sm:gap-3 sm:px-6 sm:py-3">
-        {/* Row 1 on mobile (Brand left + Utility controls right) / Left & Right columns on desktop */}
-        <div className="flex items-center justify-between gap-2 sm:contents">
+    <div className="tarot-table-bg fixed inset-0 flex flex-col overflow-hidden text-[#f0ebe1]">
+      {/* Top Ceremonial Navigation Bar: spacious on iPhone (icon-only right bar, no wrapped text), 3-col centered on desktop */}
+      <header className="relative z-30 flex shrink-0 flex-col gap-2.5 border-b border-[#c8a96e]/12 bg-[#0d111a]/76 px-3.5 pt-[max(0.625rem,env(safe-area-inset-top))] pb-2.5 backdrop-blur-xl md:grid md:grid-cols-[1fr_auto_1fr] md:items-center md:gap-3 md:px-6 md:py-3">
+        {/* Row 1 on mobile (Brand left + 4 clean circular utility icons right) / Left & Right columns on desktop */}
+        <div className="flex items-center justify-between gap-2 md:contents">
           {/* Brand wordmark with matching Arcana celestial emblem */}
-          <div className="flex items-center sm:justify-self-start">
+          <div className="flex shrink-0 items-center md:justify-self-start">
             <button
               type="button"
               onClick={() => resetReading(spreadId, deckMode, true)}
-              className="flex cursor-pointer items-center gap-2 text-left"
+              className="flex cursor-pointer items-center gap-2 whitespace-nowrap text-left"
             >
               <img
                 src="./icons/icon.svg"
                 alt=""
                 aria-hidden="true"
-                className="h-6 w-6 rounded-md ring-1 ring-[#c8a96e]/35 sm:h-7 sm:w-7"
+                className="h-7 w-7 shrink-0 rounded-lg ring-1 ring-[#c8a96e]/35"
               />
               <span className="font-serif-display text-lg font-semibold tracking-[0.14em] text-[#e5cc9b] sm:text-xl">
                 ARCANA
@@ -312,30 +312,30 @@ export const App: React.FC = () => {
           </div>
 
           {/* Right utility controls */}
-          <div className="flex items-center gap-1 sm:col-start-3 sm:gap-1.5 sm:justify-self-end">
-            {/* 78 / 22 Deck Toggle */}
+          <div className="flex shrink-0 items-center gap-1.5 md:col-start-3 md:justify-self-end">
+            {/* 78 / 22 Deck Toggle (Desktop header; on mobile lives cleanly in ShuffleDeckStage to avoid header crowding) */}
             <button
               type="button"
               onClick={() => {
                 const nextMode: DeckMode = deckMode === 'full' ? 'major' : 'full';
-                soundEngine.playBrush(0.4);
+                soundEngine.playBrush(0.5);
                 resetReading(spreadId, nextMode, true);
               }}
               title="切换完整78张牌或仅22张大阿尔卡那"
-              className="glass-bar inline-flex h-8 cursor-pointer items-center rounded-full px-2.5 text-xs text-[#d7cfc1] tabular-nums transition-colors hover:border-[#c8a96e]/45 hover:text-[#f0ebe1]"
+              className="glass-bar hidden h-8 shrink-0 cursor-pointer items-center whitespace-nowrap rounded-full px-3 text-xs text-[#d7cfc1] tabular-nums transition-colors hover:border-[#c8a96e]/45 hover:text-[#f0ebe1] md:inline-flex"
             >
               {deckMode === 'full' ? '78张' : '22大牌'}
             </button>
 
-            {/* Upright / Reversed Toggle */}
+            {/* Upright / Reversed Toggle (Desktop header; on mobile lives cleanly in ShuffleDeckStage) */}
             <button
               type="button"
               onClick={() => {
-                soundEngine.playBrush(0.35);
+                soundEngine.playBrush(0.45);
                 setAllowReversed((v) => !v);
               }}
               title="开启或关闭逆位抽牌"
-              className={`inline-flex h-8 cursor-pointer items-center rounded-full border px-2.5 text-xs transition-colors ${
+              className={`hidden h-8 shrink-0 cursor-pointer items-center whitespace-nowrap rounded-full border px-3 text-xs transition-colors md:inline-flex ${
                 allowReversed
                   ? 'border-[#c8a96e]/42 bg-[#c8a96e]/14 text-[#e5cc9b]'
                   : 'border-[#c8a96e]/16 bg-[#11151e]/60 text-[#8a91a0] hover:text-[#d7cfc1]'
@@ -350,7 +350,7 @@ export const App: React.FC = () => {
               onClick={() => setSoundEnabled((v) => !v)}
               aria-label={soundEnabled ? '静音' : '开启音效'}
               title={soundEnabled ? '音效已开启' : '音效已静音'}
-              className="glass-bar inline-flex h-8 w-8 cursor-pointer items-center justify-center rounded-full text-[#c8c0b3] transition-colors hover:border-[#c8a96e]/45 hover:text-[#f0ebe1]"
+              className="glass-bar inline-flex h-8 w-8 shrink-0 cursor-pointer items-center justify-center rounded-full text-[#c8c0b3] transition-colors hover:border-[#c8a96e]/45 hover:text-[#f0ebe1]"
             >
               {soundEnabled ? (
                 <Volume2 className="h-3.5 w-3.5" />
@@ -363,37 +363,40 @@ export const App: React.FC = () => {
             <button
               type="button"
               onClick={() => setHistoryOpen(true)}
+              aria-label="本地占卜记录"
               title="本地占卜记录"
-              className="glass-bar inline-flex h-8 cursor-pointer items-center justify-center gap-1.5 rounded-full px-2.5 text-xs text-[#d7cfc1] transition-colors hover:border-[#c8a96e]/45 hover:text-[#f0ebe1]"
+              className="glass-bar inline-flex h-8 w-8 shrink-0 cursor-pointer items-center justify-center gap-1.5 whitespace-nowrap rounded-full text-xs text-[#d7cfc1] transition-colors hover:border-[#c8a96e]/45 hover:text-[#f0ebe1] lg:w-auto lg:px-3"
             >
               <History className="h-3.5 w-3.5 text-[#c8a96e]" />
               <span className="hidden lg:inline">记录</span>
             </button>
 
-            {/* DeepSeek API Settings Button */}
+            {/* DeepSeek API Settings Button (clean circular icon + subtle status dot on mobile) */}
             <button
               type="button"
               onClick={() => setDeepSeekSettingsOpen(true)}
+              aria-label="配置 DeepSeek AI 接口"
               title={
                 deepSeekReady ? `DeepSeek AI 已就绪 (${deepSeekConfig.model})` : '配置 DeepSeek API 接口'
               }
-              className="glass-bar inline-flex h-8 cursor-pointer items-center justify-center gap-1.5 rounded-full px-2.5 text-xs text-[#d7cfc1] transition-colors hover:border-[#c8a96e]/45 hover:text-[#f0ebe1]"
+              className="glass-bar relative inline-flex h-8 w-8 shrink-0 cursor-pointer items-center justify-center gap-1.5 whitespace-nowrap rounded-full text-xs text-[#d7cfc1] transition-colors hover:border-[#c8a96e]/45 hover:text-[#f0ebe1] lg:w-auto lg:px-3"
             >
               <span
-                className={`h-1.5 w-1.5 rounded-full ${
+                className={`absolute top-1 right-1 h-1.5 w-1.5 rounded-full lg:static ${
                   deepSeekReady ? 'bg-emerald-400' : 'bg-[#7f8696]'
                 }`}
               />
               <Sparkles className="h-3.5 w-3.5 text-[#c8a96e]" />
-              <span className="hidden md:inline">DeepSeek</span>
+              <span className="hidden lg:inline">DeepSeek</span>
             </button>
 
             {/* Deck Inspector Button */}
             <button
               type="button"
               onClick={() => setDeckInspectorOpen(true)}
+              aria-label="78张牌库与批量换图核对"
               title="78张牌库与批量换图核对"
-              className="glass-bar inline-flex h-8 cursor-pointer items-center justify-center gap-1.5 rounded-full px-2.5 text-xs text-[#d7cfc1] transition-colors hover:border-[#c8a96e]/45 hover:text-[#f0ebe1]"
+              className="glass-bar inline-flex h-8 w-8 shrink-0 cursor-pointer items-center justify-center gap-1.5 whitespace-nowrap rounded-full text-xs text-[#d7cfc1] transition-colors hover:border-[#c8a96e]/45 hover:text-[#f0ebe1] lg:w-auto lg:px-3"
             >
               <Layers className="h-3.5 w-3.5 text-[#c8a96e]" />
               <span className="hidden lg:inline">牌库</span>
@@ -401,12 +404,12 @@ export const App: React.FC = () => {
           </div>
         </div>
 
-        {/* Spread Segmented Selector: mathematically dead-center on desktop, full-width equal 4-col bar on mobile */}
+        {/* Spread Segmented Selector: dead-center on desktop, full-width equal 4-col bar on mobile */}
         <nav
           aria-label="选择牌阵"
-          className="flex w-full items-center justify-center sm:col-start-2 sm:row-start-1 sm:w-auto"
+          className="flex w-full items-center justify-center md:col-start-2 md:row-start-1 md:w-auto"
         >
-          <div className="glass-bar grid w-full grid-cols-4 items-center rounded-full p-0.5 sm:inline-flex sm:w-auto">
+          <div className="glass-bar grid w-full grid-cols-4 items-center rounded-full p-0.5 md:inline-flex md:w-auto">
             {SPREADS.map((item) => {
               const active = item.id === spreadId;
               return (
@@ -415,11 +418,11 @@ export const App: React.FC = () => {
                   type="button"
                   onClick={() => {
                     if (item.id !== spreadId) {
-                      soundEngine.playBrush(0.45);
+                      soundEngine.playBrush(0.5);
                       resetReading(item.id, deckMode, true);
                     }
                   }}
-                  className={`cursor-pointer whitespace-nowrap rounded-full px-2 py-1.5 text-center text-xs transition-colors sm:px-3.5 sm:text-[13px] ${
+                  className={`cursor-pointer whitespace-nowrap rounded-full px-2 py-1.5 text-center text-xs transition-colors md:px-3.5 md:text-[13px] ${
                     active
                       ? 'bg-[#c8a96e] font-semibold text-[#0b0e14]'
                       : 'text-[#b5bcc9] hover:text-[#f0ebe1]'
@@ -448,8 +451,19 @@ export const App: React.FC = () => {
               <ShuffleDeckStage
                 spread={spread}
                 deckCount={deckIds.length}
+                deckMode={deckMode}
+                allowReversed={allowReversed}
                 question={question}
                 onQuestionChange={setQuestion}
+                onToggleDeckMode={() => {
+                  const nextMode: DeckMode = deckMode === 'full' ? 'major' : 'full';
+                  soundEngine.playBrush(0.5);
+                  resetReading(spreadId, nextMode, true);
+                }}
+                onToggleAllowReversed={() => {
+                  soundEngine.playBrush(0.45);
+                  setAllowReversed((v) => !v);
+                }}
                 onShuffleDeck={handleShuffleDeck}
                 onCutDeck={handleCutDeck}
                 onProceedToFan={() => setStage('fan')}

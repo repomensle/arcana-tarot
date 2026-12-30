@@ -145,11 +145,11 @@ export const ArcFanDrawer: React.FC<ArcFanDrawerProps> = ({
         velocityRef.current = vel;
         setRenderScroll(pos);
 
-        // Subtle cardstock tick when passing card indices at speed
+        // Crisp cardstock tick when passing card indices during momentum glide
         const nearest = clamp(Math.round(pos), 0, maxIndex);
-        if (nearest !== lastTickIndexRef.current && Math.abs(vel) > 1.2) {
+        if (nearest !== lastTickIndexRef.current && Math.abs(vel) > 0.9) {
           lastTickIndexRef.current = nearest;
-          soundEngine.playBrush(Math.min(0.8, Math.abs(vel) / 28));
+          soundEngine.playFanTick(Math.min(1.15, Math.max(0.45, Math.abs(vel) / 22)));
         }
 
         if (vel !== 0 || pos < 0 || pos > maxIndex) {
@@ -193,7 +193,7 @@ export const ArcFanDrawer: React.FC<ArcFanDrawerProps> = ({
     const nearest = clamp(Math.round(scrollPosRef.current), 0, maxIndex);
     if (nearest !== lastTickIndexRef.current) {
       lastTickIndexRef.current = nearest;
-      soundEngine.playBrush(0.42);
+      soundEngine.playFanTick(0.65);
     }
 
     ensureLoop();
@@ -202,6 +202,7 @@ export const ArcFanDrawer: React.FC<ArcFanDrawerProps> = ({
   const handlePointerDown = (e: React.PointerEvent<HTMLDivElement>, cardId: number | null) => {
     if (e.button !== 0 && e.pointerType === 'mouse') return;
     if (!containerRef.current) return;
+    soundEngine.unlock();
 
     containerRef.current.setPointerCapture(e.pointerId);
     // Interrupt any running momentum immediately (Apple interruptibility principle)
@@ -244,11 +245,12 @@ export const ArcFanDrawer: React.FC<ArcFanDrawerProps> = ({
       if (dist < 9) return;
       if (g.targetCardId !== null && dy < -8 && Math.abs(dy) > Math.abs(dx) * 1.05) {
         g.mode = 'pull';
-        soundEngine.playBrush(0.75);
+        soundEngine.playPullCard();
       } else {
         g.mode = 'pan';
         isPanningRef.current = true;
         setIsPanning(true);
+        soundEngine.playFanTick(0.75);
       }
     }
 
@@ -266,7 +268,11 @@ export const ArcFanDrawer: React.FC<ArcFanDrawerProps> = ({
       const nearest = clamp(Math.round(bounded), 0, maxIndex);
       if (nearest !== lastTickIndexRef.current) {
         lastTickIndexRef.current = nearest;
-        soundEngine.playBrush(0.5);
+        const latest = g.samples[g.samples.length - 1];
+        const prev = g.samples[0];
+        const dtSec = Math.max(0.016, (latest.t - prev.t) / 1000);
+        const speedNorm = clamp(Math.abs(latest.x - prev.x) / dtSec / 750, 0.55, 1.15);
+        soundEngine.playFanTick(speedNorm);
       }
     } else if (g.mode === 'pull' && g.targetCardId !== null) {
       const latest = g.samples[g.samples.length - 1];
@@ -416,7 +422,7 @@ export const ArcFanDrawer: React.FC<ArcFanDrawerProps> = ({
               onPointerEnter={() => {
                 if (!activePull && gestureRef.current.mode === 'none') {
                   setHoveredCardId(cardId);
-                  soundEngine.playBrush(0.26);
+                  soundEngine.playBrush(0.45);
                 }
               }}
               onPointerLeave={() => {

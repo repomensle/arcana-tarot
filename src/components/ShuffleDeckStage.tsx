@@ -3,13 +3,17 @@ import { motion } from 'framer-motion';
 import { Shuffle, Scissors, Sparkles } from 'lucide-react';
 import { TarotCardBack } from './TarotCardFace';
 import { soundEngine } from '../utils/soundEngine';
-import type { SpreadConfig } from '../types/tarot';
+import type { DeckMode, SpreadConfig } from '../types/tarot';
 
 interface ShuffleDeckStageProps {
   spread: SpreadConfig;
   deckCount: number;
+  deckMode: DeckMode;
+  allowReversed: boolean;
   question: string;
   onQuestionChange: (val: string) => void;
+  onToggleDeckMode: () => void;
+  onToggleAllowReversed: () => void;
   onShuffleDeck: () => void;
   onCutDeck: () => void;
   onProceedToFan: () => void;
@@ -28,8 +32,12 @@ interface SwirlOffset {
 export const ShuffleDeckStage: React.FC<ShuffleDeckStageProps> = ({
   spread,
   deckCount,
+  deckMode,
+  allowReversed,
   question,
   onQuestionChange,
+  onToggleDeckMode,
+  onToggleAllowReversed,
   onShuffleDeck,
   onCutDeck,
   onProceedToFan,
@@ -43,6 +51,7 @@ export const ShuffleDeckStage: React.FC<ShuffleDeckStageProps> = ({
   const deckAreaRef = useRef<HTMLDivElement>(null);
   const isSwirlingRef = useRef(false);
   const swirlSeedRef = useRef(0);
+  const lastSwirlPointerRef = useRef<{ x: number; y: number; t: number } | null>(null);
   const timersRef = useRef<number[]>([]);
 
   const clearTimers = () => {
@@ -56,17 +65,21 @@ export const ShuffleDeckStage: React.FC<ShuffleDeckStageProps> = ({
 
   const triggerRiffleShuffle = () => {
     clearTimers();
+    soundEngine.unlock();
     setAnimMode('riffle-split');
-    soundEngine.playCut();
+    soundEngine.playSwirlSlide(0.95);
 
-    // Staggered cardstock ticks during interleave
+    // Rich cascading cardstock riffle ticks during interleave
     const t1 = window.setTimeout(() => {
       setAnimMode('riffle-merge');
-      for (let i = 0; i < 6; i++) {
-        const tick = window.setTimeout(() => soundEngine.playBrush(0.75), i * 44);
+      for (let i = 0; i < 9; i++) {
+        const tick = window.setTimeout(
+          () => soundEngine.playFanTick(0.65 + (i / 9) * 0.45),
+          i * 34,
+        );
         timersRef.current.push(tick);
       }
-    }, 280);
+    }, 250);
 
     const t2 = window.setTimeout(() => {
       onShuffleDeck();
@@ -80,8 +93,9 @@ export const ShuffleDeckStage: React.FC<ShuffleDeckStageProps> = ({
 
   const triggerCutDeck = () => {
     clearTimers();
+    soundEngine.unlock();
     setAnimMode('cut-split');
-    soundEngine.playBrush(0.8);
+    soundEngine.playSwirlSlide(0.85);
 
     const t1 = window.setTimeout(() => {
       setAnimMode('cut-swap');
@@ -101,11 +115,13 @@ export const ShuffleDeckStage: React.FC<ShuffleDeckStageProps> = ({
   const handleDeckPointerDown = (e: React.PointerEvent<HTMLDivElement>) => {
     if (e.button !== 0 && e.pointerType === 'mouse') return;
     clearTimers();
+    soundEngine.unlock();
     e.currentTarget.setPointerCapture(e.pointerId);
     isSwirlingRef.current = true;
     swirlSeedRef.current += 1;
+    lastSwirlPointerRef.current = { x: e.clientX, y: e.clientY, t: performance.now() };
     setAnimMode('swirl');
-    soundEngine.playBrush(0.6);
+    soundEngine.playSwirlSlide(0.9);
     updateSwirlFromPointer(e.clientX, e.clientY);
   };
 
@@ -134,12 +150,26 @@ export const ShuffleDeckStage: React.FC<ShuffleDeckStageProps> = ({
   const handleDeckPointerMove = (e: React.PointerEvent<HTMLDivElement>) => {
     if (!isSwirlingRef.current) return;
     updateSwirlFromPointer(e.clientX, e.clientY);
-    soundEngine.playBrush(0.5);
+    const now = performance.now();
+    const prev = lastSwirlPointerRef.current;
+    if (prev) {
+      const dist = Math.hypot(e.clientX - prev.x, e.clientY - prev.y);
+      const dt = Math.max(8, now - prev.t);
+      if (dist >= 7) {
+        const speedPxPerMs = dist / dt;
+        const speedNorm = Math.min(1.25, Math.max(0.45, speedPxPerMs * 0.95));
+        soundEngine.playSwirlSlide(speedNorm);
+        lastSwirlPointerRef.current = { x: e.clientX, y: e.clientY, t: now };
+      }
+    } else {
+      lastSwirlPointerRef.current = { x: e.clientX, y: e.clientY, t: now };
+    }
   };
 
   const handleDeckPointerUp = () => {
     if (!isSwirlingRef.current) return;
     isSwirlingRef.current = false;
+    lastSwirlPointerRef.current = null;
     onShuffleDeck();
     setShuffleCount((c) => c + 1);
     setAnimMode('idle');
@@ -148,14 +178,36 @@ export const ShuffleDeckStage: React.FC<ShuffleDeckStageProps> = ({
 
   return (
     <div className="flex h-full w-full flex-col items-center justify-between px-4 pt-3 pb-[max(1.25rem,env(safe-area-inset-bottom))] sm:px-6 sm:pt-4 sm:pb-7">
-      {/* Subtle intention input + spread context */}
+      {/* Subtle intention input + spread context (with clean single-line deck toggles on mobile) */}
       <div className="flex w-full max-w-lg flex-col items-center gap-2 text-center">
-        <div className="flex items-center gap-2 text-xs text-[#a3aab8]">
-          <span className="text-[#e5cc9b]/90">{spread.name}</span>
+        <div className="flex flex-wrap items-center justify-center gap-x-2 gap-y-1.5 text-xs text-[#a3aab8]">
+          <span className="whitespace-nowrap text-[#e5cc9b]/90">{spread.name}</span>
           <span className="text-[#c8a96e]/45">·</span>
-          <span className="tabular-nums">需抽取 {spread.cardCount} 张</span>
-          <span className="text-[#c8a96e]/45">·</span>
-          <span className="tabular-nums">牌堆 {deckCount} 张</span>
+          <span className="whitespace-nowrap tabular-nums">需抽 {spread.cardCount} 张</span>
+          <span className="hidden text-[#c8a96e]/45 md:inline">·</span>
+          <span className="hidden whitespace-nowrap tabular-nums md:inline">牌堆 {deckCount} 张</span>
+
+          {/* Mobile-only crisp single-line deck mode & reversed toggles (keeps top nav spacious!) */}
+          <div className="ml-1 inline-flex items-center gap-1.5 md:hidden">
+            <button
+              type="button"
+              onClick={onToggleDeckMode}
+              className="whitespace-nowrap rounded-full border border-[#c8a96e]/26 bg-[#141a28]/80 px-2.5 py-0.5 text-[11px] text-[#e5ded0] tabular-nums active:scale-[0.96]"
+            >
+              {deckMode === 'full' ? '78张全牌' : '22张大牌'}
+            </button>
+            <button
+              type="button"
+              onClick={onToggleAllowReversed}
+              className={`whitespace-nowrap rounded-full border px-2.5 py-0.5 text-[11px] active:scale-[0.96] ${
+                allowReversed
+                  ? 'border-[#c8a96e]/42 bg-[#c8a96e]/16 text-[#e5cc9b]'
+                  : 'border-[#c8a96e]/18 bg-[#121723]/70 text-[#8a91a0]'
+              }`}
+            >
+              {allowReversed ? '含逆位' : '仅正位'}
+            </button>
+          </div>
         </div>
 
         <div className="relative w-full">

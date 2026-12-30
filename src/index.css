@@ -26,13 +26,20 @@ html,
 body,
 #root {
   height: 100%;
+  width: 100%;
   margin: 0;
   padding: 0;
-  background-color: var(--bg-obsidian);
+  background-color: #0d111a;
   color: var(--text-primary);
   font-family: var(--font-sans);
   overflow: hidden;
   overscroll-behavior: none;
+}
+
+body {
+  background:
+    radial-gradient(ellipse 80% 64% at 50% 42%, rgba(40, 52, 76, 0.72) 0%, rgba(20, 26, 39, 0.94) 58%, #0d111a 100%);
+  background-color: #0d111a;
 }
 
 .spread-stage {
@@ -47,11 +54,11 @@ body,
   font-variant-numeric: tabular-nums;
 }
 
-/* Ceremonial midnight table surface */
+/* Ceremonial midnight table surface: covers full edge-to-edge viewport including iOS PWA safe areas */
 .tarot-table-bg {
   background:
-    radial-gradient(ellipse 76% 62% at 50% 44%, rgba(40, 52, 76, 0.72) 0%, rgba(20, 26, 39, 0.92) 56%, #0d111a 100%);
-  position: relative;
+    radial-gradient(ellipse 80% 64% at 50% 42%, rgba(40, 52, 76, 0.72) 0%, rgba(20, 26, 39, 0.94) 58%, #0d111a 100%);
+  background-color: #0d111a;
 }
 
 .tarot-table-bg::before {
