@@ -96,12 +96,12 @@ export const ArcFanDrawer: React.FC<ArcFanDrawerProps> = ({
   }, []);
 
   const isMobile = viewportWidth < 640;
-  const cardWidth = isMobile ? 76 : viewportWidth < 1024 ? 92 : 104;
+  const cardWidth = isMobile ? 92 : viewportWidth < 1024 ? 114 : 130;
   // Horizontal spacing per card unit in arc
-  const pxPerCard = isMobile ? 25 : 32;
-  const angleStepDeg = isMobile ? 3.2 : 2.8;
+  const pxPerCard = isMobile ? 28 : viewportWidth < 1024 ? 36 : 40;
+  const angleStepDeg = isMobile ? 3.1 : 2.7;
   const arcDropFactor = isMobile ? 2.1 : 1.75;
-  const visibleRadius = isMobile ? 11 : 16;
+  const visibleRadius = isMobile ? 10 : 15;
 
   // Physics animation loop (momentum decay + soft spring back from rubber-banded boundaries)
   const ensureLoop = useCallback(() => {
@@ -378,7 +378,7 @@ export const ArcFanDrawer: React.FC<ArcFanDrawerProps> = ({
         onPointerMove={handlePointerMove}
         onPointerUp={(e) => finishGesture(e, false)}
         onPointerCancel={(e) => finishGesture(e, true)}
-        className="relative h-[182px] w-full touch-none overflow-visible cursor-grab active:cursor-grabbing sm:h-[214px]"
+        className="relative h-[206px] w-full touch-none overflow-visible cursor-grab active:cursor-grabbing sm:h-[250px]"
       >
         {visibleIndices.map((idx) => {
           const cardId = remainingCardIds[idx];
@@ -443,15 +443,15 @@ export const ArcFanDrawer: React.FC<ArcFanDrawerProps> = ({
               className="absolute cursor-pointer will-change-transform"
             >
               <div
-                className={`rounded-[11px] transition-shadow duration-200 ${
+                className={`rounded-[12px] transition-shadow duration-200 ${
                   isPullingThis
-                    ? 'ring-2 ring-[#e5cc9b] shadow-[0_24px_48px_rgba(0,0,0,0.75)]'
+                    ? 'ring-2 ring-[#e5cc9b] shadow-[0_18px_34px_-10px_rgba(4,7,14,0.52),0_0_24px_rgba(200,169,110,0.28)]'
                     : isHovered
-                      ? 'ring-1 ring-[#c8a96e]/85 shadow-[0_18px_36px_rgba(0,0,0,0.72)]'
+                      ? 'ring-1 ring-[#c8a96e]/85 shadow-[0_14px_26px_-8px_rgba(4,7,14,0.44),0_0_18px_rgba(200,169,110,0.18)]'
                       : ''
                 }`}
               >
-                <TarotCardBack compact />
+                <TarotCardBack compact shadowMode="subtle" />
               </div>
             </div>
           );

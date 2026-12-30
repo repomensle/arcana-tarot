@@ -46,19 +46,21 @@ export const SpreadBoard: React.FC<SpreadBoardProps> = ({
 
   // Container-query card width guarantees zero vertical or horizontal overlap across desktop & mobile (2:3 card ratio)
   const cardWidthStyle = isCeltic
-    ? 'clamp(40px, min(11.5cqw, 11.4cqh), 102px)'
+    ? 'clamp(48px, min(13.5cqw, 13cqh), 124px)'
     : isFive
-      ? 'clamp(56px, min(19cqw, 15.2cqh), 144px)'
+      ? 'clamp(68px, min(23cqw, 18cqh), 174px)'
       : isThree
-        ? 'clamp(78px, min(23cqw, 40cqh), 192px)'
-        : 'clamp(104px, min(46cqw, 45cqh), 248px)';
+        ? 'clamp(96px, min(27cqw, 50cqh), 268px)'
+        : compact
+          ? 'clamp(118px, min(48cqw, 52cqh), 248px)'
+          : 'clamp(150px, min(58cqw, 52cqh), 320px)';
 
   return (
     <div className="relative flex h-full w-full items-center justify-center px-3 py-2 sm:px-6">
       <div
-        className="spread-stage relative h-full w-full max-w-[980px]"
+        className="spread-stage relative h-full w-full max-w-[1180px]"
         style={{
-          maxHeight: compact ? '100%' : isCeltic ? '680px' : '580px',
+          maxHeight: compact ? '100%' : isCeltic ? 'min(760px, 100%)' : 'min(720px, 100%)',
         }}
       >
         {spread.slots.map((slot) => {

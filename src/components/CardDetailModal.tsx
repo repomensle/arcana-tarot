@@ -70,7 +70,7 @@ export const CardDetailModal: React.FC<CardDetailModalProps> = ({
             exit={{ opacity: 0, scale: 0.96, y: 12 }}
             transition={{ type: 'spring', stiffness: 320, damping: 30 }}
             onClick={(e) => e.stopPropagation()}
-            className="glass-panel relative flex max-h-[90dvh] w-full max-w-3xl flex-col overflow-hidden rounded-2xl shadow-[0_28px_80px_rgba(0,0,0,0.78)]"
+            className="glass-panel relative flex max-h-[92dvh] w-full max-w-4xl flex-col overflow-hidden rounded-2xl shadow-[0_24px_60px_-12px_rgba(4,7,14,0.68)]"
           >
             {/* Header */}
             <div className="flex items-center justify-between border-b border-[#c8a96e]/15 px-5 py-3.5 sm:px-6">
@@ -92,16 +92,17 @@ export const CardDetailModal: React.FC<CardDetailModalProps> = ({
             </div>
 
             {/* Body */}
-            <div className="thin-scroll grid flex-1 grid-cols-1 gap-6 overflow-y-auto p-5 sm:grid-cols-[240px_1fr] sm:gap-8 sm:p-7">
+            <div className="thin-scroll grid flex-1 grid-cols-1 gap-6 overflow-y-auto p-5 sm:grid-cols-[308px_1fr] sm:gap-8 sm:p-7">
               {/* Left: 3D tiltable large card */}
               <div className="flex flex-col items-center">
-                <div className="w-[180px] sm:w-[228px]">
+                <div className="w-[224px] sm:w-[292px]">
                   <TarotCard3D
                     card={card}
                     isRevealed
                     isReversed={currentDrawn.isReversed && !inspectUpright}
                     showArtworkOverlay={showArtworkOverlay}
                     size="lg"
+                    shadowMode="elevated"
                     interactiveTilt
                   />
                 </div>

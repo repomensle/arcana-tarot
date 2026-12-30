@@ -17,16 +17,27 @@ export function getLoadedArtworkCount(deck: TarotCard[]): number {
   return deck.reduce((acc, card) => acc + (resolveCardArtworkUrl(card) ? 1 : 0), 0);
 }
 
+type CardShadowMode = 'none' | 'subtle' | 'default' | 'elevated';
+
+const CARD_SHADOW_CLASS: Record<CardShadowMode, string> = {
+  none: 'shadow-none',
+  subtle: 'shadow-[0_4px_12px_-4px_rgba(4,7,14,0.28)]',
+  default: 'shadow-[0_10px_24px_-10px_rgba(4,7,14,0.44),0_2px_6px_-1px_rgba(4,7,14,0.22)]',
+  elevated: 'shadow-[0_18px_36px_-14px_rgba(4,7,14,0.5),0_0_24px_rgba(200,169,110,0.16)]',
+};
+
 interface CardBackProps {
   className?: string;
   interactiveSheen?: boolean;
   compact?: boolean;
+  shadowMode?: CardShadowMode;
 }
 
 export const TarotCardBack: React.FC<CardBackProps> = ({
   className = '',
   interactiveSheen = false,
   compact = false,
+  shadowMode = 'default',
 }) => {
   const backUrl = resolveCardBackArtworkUrl();
   const [sheen, setSheen] = useState({ x: 50, y: 35, active: false });
@@ -43,7 +54,7 @@ export const TarotCardBack: React.FC<CardBackProps> = ({
     <div
       onPointerMove={handlePointerMove}
       onPointerLeave={() => interactiveSheen && setSheen((s) => ({ ...s, active: false }))}
-      className={`relative aspect-[2/3] w-full overflow-hidden rounded-[10px] border border-[#c8a96e]/35 bg-[#121723] shadow-[0_10px_28px_rgba(0,0,0,0.58)] select-none ${className}`}
+      className={`relative aspect-[2/3] w-full overflow-hidden rounded-[12px] border border-[#c8a96e]/40 bg-[#141a28] ring-1 ring-inset ring-white/[0.06] ${CARD_SHADOW_CLASS[shadowMode]} select-none ${className}`}
     >
       {backUrl ? (
         <img
@@ -137,6 +148,7 @@ interface CardFrontProps {
   isReversed?: boolean;
   showArtworkOverlay?: boolean;
   size?: 'xs' | 'sm' | 'md' | 'lg';
+  shadowMode?: CardShadowMode;
   className?: string;
 }
 
@@ -145,6 +157,7 @@ export const TarotCardFront: React.FC<CardFrontProps> = ({
   isReversed = false,
   showArtworkOverlay = true,
   size = 'md',
+  shadowMode = 'default',
   className = '',
 }) => {
   const artworkUrl = resolveCardArtworkUrl(card);
@@ -157,7 +170,7 @@ export const TarotCardFront: React.FC<CardFrontProps> = ({
 
   return (
     <div
-      className={`relative aspect-[2/3] w-full overflow-hidden rounded-[10px] border border-[#c8a96e]/45 bg-[#151a26] shadow-[0_12px_32px_rgba(0,0,0,0.62)] select-none ${className}`}
+      className={`relative aspect-[2/3] w-full overflow-hidden rounded-[12px] border border-[#c8a96e]/48 bg-[#151a26] ring-1 ring-inset ring-white/[0.06] ${CARD_SHADOW_CLASS[shadowMode]} select-none ${className}`}
     >
       {/* Artwork / Placeholder layer (rotates 180deg when reversed so physical orientation is faithful) */}
       <div
@@ -302,6 +315,7 @@ interface TarotCard3DProps {
   isReversed?: boolean;
   showArtworkOverlay?: boolean;
   size?: 'xs' | 'sm' | 'md' | 'lg';
+  shadowMode?: CardShadowMode;
   interactiveTilt?: boolean;
   onClick?: () => void;
   className?: string;
@@ -313,6 +327,7 @@ export const TarotCard3D: React.FC<TarotCard3DProps> = ({
   isReversed = false,
   showArtworkOverlay = true,
   size = 'md',
+  shadowMode = 'default',
   interactiveTilt = false,
   onClick,
   className = '',
@@ -354,7 +369,11 @@ export const TarotCard3D: React.FC<TarotCard3DProps> = ({
       >
         {/* Back face */}
         <div className="backface-hidden absolute inset-0">
-          <TarotCardBack interactiveSheen={!isRevealed} compact={size === 'xs' || size === 'sm'} />
+          <TarotCardBack
+            interactiveSheen={!isRevealed}
+            compact={size === 'xs' || size === 'sm'}
+            shadowMode={shadowMode}
+          />
         </div>
 
         {/* Front face */}
@@ -367,6 +386,7 @@ export const TarotCard3D: React.FC<TarotCard3DProps> = ({
             isReversed={isReversed}
             showArtworkOverlay={showArtworkOverlay}
             size={size}
+            shadowMode={shadowMode}
           />
         </div>
       </motion.div>
