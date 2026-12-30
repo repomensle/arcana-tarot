@@ -73,7 +73,7 @@ export const DeckInspectorModal: React.FC<DeckInspectorModalProps> = ({
           exit={{ opacity: 0 }}
           transition={{ duration: 0.2 }}
           onClick={onClose}
-          className="fixed inset-0 z-50 flex items-center justify-center bg-[#06080d]/82 p-3 backdrop-blur-md sm:p-6"
+          className="app-viewport z-50 flex items-center justify-center bg-[#06080d]/82 p-3 pt-[max(0.75rem,env(safe-area-inset-top))] pb-[max(0.75rem,env(safe-area-inset-bottom))] backdrop-blur-md sm:p-6"
         >
           <motion.div
             initial={{ opacity: 0, scale: 0.96, y: 14 }}

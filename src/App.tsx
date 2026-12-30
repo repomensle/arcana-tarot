@@ -286,7 +286,7 @@ export const App: React.FC = () => {
     nextSlotIndex >= 0 && spread.slots[nextSlotIndex] ? spread.slots[nextSlotIndex].label : '已完成抽牌';
 
   return (
-    <div className="tarot-table-bg fixed inset-0 flex flex-col overflow-hidden text-[#f0ebe1]">
+    <div className="app-viewport tarot-table-bg flex flex-col overflow-hidden text-[#f0ebe1]">
       {/* Top Ceremonial Navigation Bar: spacious on iPhone (icon-only right bar, no wrapped text), 3-col centered on desktop */}
       <header className="relative z-30 flex shrink-0 flex-col gap-2.5 border-b border-[#c8a96e]/12 bg-[#0d111a]/76 px-3.5 pt-[max(0.625rem,env(safe-area-inset-top))] pb-2.5 backdrop-blur-xl md:grid md:grid-cols-[1fr_auto_1fr] md:items-center md:gap-3 md:px-6 md:py-3">
         {/* Row 1 on mobile (Brand left + 4 clean circular utility icons right) / Left & Right columns on desktop */}
@@ -371,7 +371,7 @@ export const App: React.FC = () => {
               <span className="hidden lg:inline">记录</span>
             </button>
 
-            {/* DeepSeek API Settings Button (clean circular icon + subtle status dot on mobile) */}
+            {/* DeepSeek API Settings Button (subtle antique-gold highlight when configured, no jarring bright dot) */}
             <button
               type="button"
               onClick={() => setDeepSeekSettingsOpen(true)}
@@ -379,14 +379,15 @@ export const App: React.FC = () => {
               title={
                 deepSeekReady ? `DeepSeek AI 已就绪 (${deepSeekConfig.model})` : '配置 DeepSeek API 接口'
               }
-              className="glass-bar relative inline-flex h-8 w-8 shrink-0 cursor-pointer items-center justify-center gap-1.5 whitespace-nowrap rounded-full text-xs text-[#d7cfc1] transition-colors hover:border-[#c8a96e]/45 hover:text-[#f0ebe1] lg:w-auto lg:px-3"
+              className={`glass-bar inline-flex h-8 w-8 shrink-0 cursor-pointer items-center justify-center gap-1.5 whitespace-nowrap rounded-full text-xs transition-colors lg:w-auto lg:px-3 ${
+                deepSeekReady
+                  ? 'border-[#c8a96e]/52 bg-[#c8a96e]/14 text-[#f0d8a4] hover:border-[#e5cc9b]/70'
+                  : 'text-[#9aa0ad] hover:border-[#c8a96e]/45 hover:text-[#f0ebe1]'
+              }`}
             >
-              <span
-                className={`absolute top-1 right-1 h-1.5 w-1.5 rounded-full lg:static ${
-                  deepSeekReady ? 'bg-emerald-400' : 'bg-[#7f8696]'
-                }`}
+              <Sparkles
+                className={`h-3.5 w-3.5 ${deepSeekReady ? 'text-[#e5cc9b]' : 'text-[#c8a96e]/70'}`}
               />
-              <Sparkles className="h-3.5 w-3.5 text-[#c8a96e]" />
               <span className="hidden lg:inline">DeepSeek</span>
             </button>
 
@@ -588,14 +589,14 @@ export const App: React.FC = () => {
                 />
               </div>
 
-              {/* Bottom floating reading controls: symmetrical capsule dock with iOS safe-area inset */}
-              <div className="flex shrink-0 flex-col items-center justify-center gap-2.5 px-4 pt-1 pb-[max(1.25rem,env(safe-area-inset-bottom))] sm:flex-row sm:gap-3 sm:pb-6">
+              {/* Bottom floating reading controls: strictly centered dock with iOS safe-area inset */}
+              <div className="flex w-full shrink-0 flex-col items-center justify-center gap-2.5 px-4 pt-1 pb-[max(1.25rem,calc(env(safe-area-inset-bottom)+0.5rem))] sm:flex-row sm:gap-3 sm:pb-6">
                 {!allRevealed ? (
-                  <div className="flex items-center justify-center gap-2.5 sm:gap-3">
+                  <div className="mx-auto flex items-center justify-center gap-2.5 sm:gap-3">
                     <button
                       type="button"
                       onClick={handleRevealAll}
-                      className="inline-flex h-11 cursor-pointer items-center gap-2 rounded-full bg-[#c8a96e] px-6 text-sm font-semibold text-[#0b0e14] shadow-[0_8px_24px_rgba(200,169,110,0.28)] transition-transform hover:bg-[#d8bc85] active:scale-[0.97]"
+                      className="inline-flex h-11 cursor-pointer items-center justify-center gap-2 rounded-full bg-[#c8a96e] px-6 text-sm font-semibold text-[#0b0e14] shadow-[0_8px_24px_rgba(200,169,110,0.28)] transition-transform hover:bg-[#d8bc85] active:scale-[0.97]"
                     >
                       <Sparkles className="h-4 w-4" />
                       <span>依次翻开全部</span>
@@ -607,7 +608,7 @@ export const App: React.FC = () => {
                         soundEngine.playCut();
                         resetReading(spreadId, deckMode, false);
                       }}
-                      className="glass-bar inline-flex h-11 cursor-pointer items-center gap-1.5 rounded-full px-4 text-sm text-[#b9b2a4] transition-colors hover:border-[#c8a96e]/40 hover:text-[#f0ebe1] active:scale-[0.97]"
+                      className="glass-bar inline-flex h-11 cursor-pointer items-center justify-center gap-1.5 rounded-full px-4 text-sm text-[#b9b2a4] transition-colors hover:border-[#c8a96e]/40 hover:text-[#f0ebe1] active:scale-[0.97]"
                     >
                       <RotateCcw className="h-4 w-4" />
                       <span>重新占卜</span>
@@ -621,41 +622,37 @@ export const App: React.FC = () => {
                         setSummaryTab('synthesis');
                         setSummaryOpen(true);
                       }}
-                      className="inline-flex h-11 cursor-pointer items-center justify-center gap-2 rounded-full bg-[#c8a96e] px-7 text-sm font-semibold text-[#0b0e14] shadow-[0_8px_24px_rgba(200,169,110,0.28)] transition-transform hover:bg-[#d8bc85] active:scale-[0.97]"
+                      className="mx-auto inline-flex h-11 cursor-pointer items-center justify-center gap-2 rounded-full bg-[#c8a96e] px-7 text-sm font-semibold text-[#0b0e14] shadow-[0_8px_24px_rgba(200,169,110,0.28)] transition-transform hover:bg-[#d8bc85] active:scale-[0.97] sm:mx-0"
                     >
                       <BookOpen className="h-4 w-4" />
                       <span>深度牌阵解读</span>
                     </button>
 
-                    <div className="glass-bar inline-flex h-11 items-center rounded-full p-1">
+                    <div className="glass-bar mx-auto grid h-11 w-full max-w-[320px] grid-cols-3 items-center rounded-full p-1 sm:mx-0 sm:inline-flex sm:w-auto sm:max-w-none">
                       <button
                         type="button"
                         onClick={() => {
                           setSummaryTab('deepseek');
                           setSummaryOpen(true);
                         }}
-                        className="inline-flex h-full cursor-pointer items-center gap-1.5 rounded-full px-3.5 text-xs font-medium text-[#e5cc9b] transition-colors hover:bg-[#c8a96e]/14 active:scale-[0.97] sm:text-sm"
+                        className="inline-flex h-full cursor-pointer items-center justify-center gap-1.5 whitespace-nowrap rounded-full px-3 text-xs font-medium text-[#e5cc9b] transition-colors hover:bg-[#c8a96e]/14 active:scale-[0.97] sm:px-3.5 sm:text-sm"
                       >
-                        <Sparkles className="h-3.5 w-3.5 text-[#c8a96e]" />
+                        <Sparkles className="h-3.5 w-3.5 shrink-0 text-[#c8a96e]" />
                         <span>DeepSeek</span>
                       </button>
-
-                      <span className="h-4 w-px bg-[#c8a96e]/20" aria-hidden="true" />
 
                       <button
                         type="button"
                         onClick={handleQuickCopyPrompt}
-                        className="inline-flex h-full cursor-pointer items-center gap-1.5 rounded-full px-3.5 text-xs text-[#e5ded0] transition-colors hover:bg-[#c8a96e]/14 active:scale-[0.97] sm:text-sm"
+                        className="inline-flex h-full cursor-pointer items-center justify-center gap-1.5 whitespace-nowrap border-x border-[#c8a96e]/18 px-3 text-xs text-[#e5ded0] transition-colors hover:bg-[#c8a96e]/14 active:scale-[0.97] sm:px-3.5 sm:text-sm"
                       >
                         {quickCopied ? (
-                          <Check className="h-3.5 w-3.5 text-emerald-400" />
+                          <Check className="h-3.5 w-3.5 shrink-0 text-emerald-400" />
                         ) : (
-                          <Copy className="h-3.5 w-3.5 text-[#c8a96e]" />
+                          <Copy className="h-3.5 w-3.5 shrink-0 text-[#c8a96e]" />
                         )}
                         <span>{quickCopied ? '已复制' : '复制提示词'}</span>
                       </button>
-
-                      <span className="h-4 w-px bg-[#c8a96e]/20" aria-hidden="true" />
 
                       <button
                         type="button"
@@ -663,9 +660,9 @@ export const App: React.FC = () => {
                           soundEngine.playCut();
                           resetReading(spreadId, deckMode, false);
                         }}
-                        className="inline-flex h-full cursor-pointer items-center gap-1.5 rounded-full px-3.5 text-xs text-[#b9b2a4] transition-colors hover:bg-[#c8a96e]/14 hover:text-[#f0ebe1] active:scale-[0.97] sm:text-sm"
+                        className="inline-flex h-full cursor-pointer items-center justify-center gap-1.5 whitespace-nowrap rounded-full px-3 text-xs text-[#b9b2a4] transition-colors hover:bg-[#c8a96e]/14 hover:text-[#f0ebe1] active:scale-[0.97] sm:px-3.5 sm:text-sm"
                       >
-                        <RotateCcw className="h-3.5 w-3.5" />
+                        <RotateCcw className="h-3.5 w-3.5 shrink-0" />
                         <span>重抽</span>
                       </button>
                     </div>

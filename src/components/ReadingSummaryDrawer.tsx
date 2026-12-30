@@ -327,7 +327,7 @@ export const ReadingSummaryDrawer: React.FC<ReadingSummaryDrawerProps> = ({
           exit={{ opacity: 0 }}
           transition={{ duration: 0.2 }}
           onClick={onClose}
-          className="fixed inset-0 z-50 flex justify-end bg-[#05070c]/65 backdrop-blur-sm"
+          className="app-viewport z-50 flex justify-end bg-[#05070c]/65 backdrop-blur-sm"
         >
           <motion.aside
             initial={{ x: '100%' }}
@@ -338,7 +338,7 @@ export const ReadingSummaryDrawer: React.FC<ReadingSummaryDrawerProps> = ({
             className="glass-panel flex h-full w-full max-w-xl flex-col border-l border-[#c8a96e]/20 shadow-[-20px_0_60px_rgba(0,0,0,0.6)]"
           >
             {/* Header with iOS safe-area top support */}
-            <div className="flex items-center justify-between border-b border-[#c8a96e]/16 px-5 pt-[max(1rem,env(safe-area-inset-top))] pb-3.5">
+            <div className="flex items-center justify-between border-b border-[#c8a96e]/16 px-5 pt-[max(1.25rem,calc(env(safe-area-inset-top)+0.6rem))] pb-3.5">
               <div>
                 <h2 className="font-serif-display text-xl font-semibold text-[#f3eee4]">
                   牌阵深度解读
@@ -352,13 +352,12 @@ export const ReadingSummaryDrawer: React.FC<ReadingSummaryDrawerProps> = ({
                   type="button"
                   onClick={onOpenDeepSeekSettings}
                   title="配置 DeepSeek API 接口"
-                  className="inline-flex cursor-pointer items-center gap-1.5 rounded-full border border-[#c8a96e]/24 bg-[#141a28]/80 px-3 py-1.5 text-xs text-[#d7cfc1] transition-colors hover:border-[#c8a96e]/55 hover:text-[#f0ebe1]"
+                  className={`inline-flex cursor-pointer items-center gap-1.5 rounded-full border px-3 py-1.5 text-xs transition-colors ${
+                    deepSeekReady
+                      ? 'border-[#c8a96e]/48 bg-[#c8a96e]/14 text-[#f0d8a4] hover:border-[#e5cc9b]/65'
+                      : 'border-[#c8a96e]/22 bg-[#141a28]/80 text-[#c8c0b3] hover:border-[#c8a96e]/50 hover:text-[#f0ebe1]'
+                  }`}
                 >
-                  <span
-                    className={`h-1.5 w-1.5 rounded-full ${
-                      deepSeekReady ? 'bg-emerald-400' : 'bg-[#7f8696]'
-                    }`}
-                  />
                   <Settings2 className="h-3.5 w-3.5 text-[#c8a96e]" />
                   <span>DeepSeek 配置</span>
                 </button>
@@ -366,9 +365,9 @@ export const ReadingSummaryDrawer: React.FC<ReadingSummaryDrawerProps> = ({
                   type="button"
                   onClick={onClose}
                   aria-label="关闭牌阵解读"
-                  className="inline-flex h-8 w-8 cursor-pointer items-center justify-center rounded-full text-[#9aa0ad] transition-colors hover:bg-[#c8a96e]/15 hover:text-[#f0ebe1]"
+                  className="inline-flex h-9 w-9 cursor-pointer items-center justify-center rounded-full text-[#b9b2a4] transition-colors hover:bg-[#c8a96e]/15 hover:text-[#f0ebe1]"
                 >
-                  <X className="h-4 w-4" />
+                  <X className="h-4.5 w-4.5" />
                 </button>
               </div>
             </div>
@@ -537,8 +536,8 @@ export const ReadingSummaryDrawer: React.FC<ReadingSummaryDrawerProps> = ({
                               : '已内置 DeepSeek API 接口，国内直连、便宜好用'}
                           </p>
                         </div>
-                        <span className="shrink-0 rounded-full bg-[#c8a96e] px-3 py-1 text-xs font-semibold text-[#0b0e14]">
-                          去调用
+                        <span className="shrink-0 whitespace-nowrap rounded-full bg-[#c8a96e] px-3.5 py-1.5 text-xs font-semibold text-[#0b0e14]">
+                          深层解读
                         </span>
                       </button>
                     </>
@@ -553,8 +552,8 @@ export const ReadingSummaryDrawer: React.FC<ReadingSummaryDrawerProps> = ({
                     <div className="text-xs">
                       <div className="flex items-center gap-1.5 text-[#f0ebe1]">
                         <span
-                          className={`h-2 w-2 rounded-full ${
-                            deepSeekReady ? 'bg-emerald-400' : 'bg-amber-400/80'
+                          className={`h-1.5 w-1.5 rounded-full ${
+                            deepSeekReady ? 'bg-[#e5cc9b]' : 'bg-[#7f8696]'
                           }`}
                         />
                         <span className="font-medium">
@@ -775,15 +774,15 @@ export const ReadingSummaryDrawer: React.FC<ReadingSummaryDrawerProps> = ({
               )}
             </div>
 
-            {/* Footer actions with iOS home-indicator safe area */}
-            <div className="flex flex-wrap items-center justify-between gap-2 border-t border-[#c8a96e]/16 px-5 pt-3 pb-[max(0.875rem,env(safe-area-inset-bottom))]">
+            {/* Footer actions: centered with iOS home-indicator safe area */}
+            <div className="flex items-center justify-center gap-2 border-t border-[#c8a96e]/16 px-5 pt-3 pb-[max(1.25rem,calc(env(safe-area-inset-bottom)+0.5rem))]">
               <button
                 type="button"
                 onClick={handleCopyPrompt}
-                className="inline-flex flex-1 cursor-pointer items-center justify-center gap-2 rounded-full border border-[#c8a96e]/30 bg-[#141a28] px-4 py-2 text-xs font-medium text-[#e5ded0] transition-colors hover:border-[#c8a96e]/55 hover:text-[#f0ebe1]"
+                className="inline-flex h-10 flex-1 max-w-md cursor-pointer items-center justify-center gap-2 rounded-full border border-[#c8a96e]/30 bg-[#141a28] px-4 text-xs font-medium text-[#e5ded0] transition-colors hover:border-[#c8a96e]/55 hover:text-[#f0ebe1]"
               >
                 {copiedPrompt ? (
-                  <Check className="h-3.5 w-3.5 text-emerald-400" />
+                  <Check className="h-3.5 w-3.5 text-[#e5cc9b]" />
                 ) : (
                   <Copy className="h-3.5 w-3.5 text-[#c8a96e]" />
                 )}
@@ -794,7 +793,7 @@ export const ReadingSummaryDrawer: React.FC<ReadingSummaryDrawerProps> = ({
                 <button
                   type="button"
                   onClick={() => setShowPromptPreview((v) => !v)}
-                  className="inline-flex cursor-pointer items-center gap-1.5 rounded-full px-3 py-2 text-xs text-[#9aa0ad] transition-colors hover:text-[#f0ebe1]"
+                  className="inline-flex h-10 shrink-0 cursor-pointer items-center gap-1.5 rounded-full border border-[#c8a96e]/18 px-3.5 text-xs text-[#9aa0ad] transition-colors hover:text-[#f0ebe1]"
                 >
                   <Eye className="h-3.5 w-3.5" />
                   <span>{showPromptPreview ? '收起预览' : '预览'}</span>

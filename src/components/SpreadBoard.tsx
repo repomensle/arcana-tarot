@@ -46,9 +46,9 @@ export const SpreadBoard: React.FC<SpreadBoardProps> = ({
 
   // Container-query card width guarantees zero vertical/horizontal overlap across desktop & mobile (2:3 ratio)
   const cardWidthStyle = isCeltic
-    ? 'clamp(44px, min(13cqw, 12cqh), 116px)'
+    ? 'clamp(42px, min(12.5cqw, 11.2cqh), 110px)'
     : isFive
-      ? 'clamp(62px, min(22.5cqw, 16.8cqh), 162px)'
+      ? 'clamp(58px, min(21.5cqw, 14.2cqh), 152px)'
       : isThree
         ? 'clamp(90px, min(26.5cqw, 45cqh), 248px)'
         : compact
@@ -107,16 +107,24 @@ export const SpreadBoard: React.FC<SpreadBoardProps> = ({
 
                   {/* Slot caption anchored absolutely below card so empty/unrevealed/revealed cards stay perfectly aligned with zero jump on flip */}
                   {baseRotate === 0 && (
-                    <div className="pointer-events-none absolute top-full left-1/2 mt-1.5 flex w-[max(100%,116px)] -translate-x-1/2 flex-col items-center text-center sm:mt-2">
+                    <div
+                      className={`pointer-events-none absolute top-full left-1/2 flex w-[max(100%,112px)] -translate-x-1/2 flex-col items-center text-center ${
+                        isFive || isCeltic ? 'mt-1' : 'mt-1.5 sm:mt-2'
+                      }`}
+                    >
                       <span
-                        className={`whitespace-nowrap leading-tight text-[#b9b2a4] ${
-                          isCeltic ? 'text-[10px]' : 'text-[11px] sm:text-xs'
+                        className={`whitespace-nowrap leading-none text-[#b9b2a4] ${
+                          isCeltic ? 'text-[9px]' : isFive ? 'text-[10px] sm:text-[11px]' : 'text-[11px] sm:text-xs'
                         }`}
                       >
                         {isCeltic ? slot.shortLabel : slot.label}
                       </span>
                       {drawn.isRevealed && !isCeltic && (
-                        <span className="mt-0.5 whitespace-nowrap font-serif-display text-xs font-medium text-[#f0ebe1] sm:text-sm">
+                        <span
+                          className={`mt-0.5 whitespace-nowrap font-serif-display font-medium leading-tight text-[#f0ebe1] ${
+                            isFive ? 'text-[11px] sm:text-xs' : 'text-xs sm:text-sm'
+                          }`}
+                        >
                           {card.nameZh}
                           {drawn.isReversed ? ' · 逆' : ''}
                         </span>

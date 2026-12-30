@@ -220,18 +220,22 @@ export const TarotCardFront: React.FC<CardFrontProps> = ({
             }}
           >
             {/* Inner ceremonial frame */}
-            <div className="relative flex h-full w-full flex-col justify-between rounded-[6px] border border-[#c8a96e]/30 px-[8%] py-[9%]">
+            <div
+              className={`relative flex h-full w-full flex-col justify-between overflow-hidden rounded-[6px] border border-[#c8a96e]/30 ${
+                isTiny || isSmall ? 'px-[7%] py-[6%]' : 'px-[8%] py-[9%]'
+              }`}
+            >
               {/* Top rank & suit */}
               <div className="flex items-center justify-between text-[#e5cc9b]">
                 <span
                   className={`font-serif-display font-semibold tracking-wider tabular-nums ${
-                    isTiny ? 'text-[10px]' : isSmall ? 'text-xs' : isLarge ? 'text-xl' : 'text-sm'
+                    isTiny ? 'text-[9px]' : isSmall ? 'text-[10px]' : isLarge ? 'text-xl' : 'text-sm'
                   }`}
                 >
                   {card.romanOrRank}
                 </span>
                 <span
-                  className={`${isTiny ? 'text-[10px]' : isSmall ? 'text-xs' : isLarge ? 'text-lg' : 'text-sm'}`}
+                  className={`${isTiny ? 'text-[9px]' : isSmall ? 'text-[10px]' : isLarge ? 'text-lg' : 'text-sm'}`}
                   style={{ color: suitMeta.accent }}
                   title={suitMeta.labelZh}
                 >
@@ -240,16 +244,16 @@ export const TarotCardFront: React.FC<CardFrontProps> = ({
               </div>
 
               {/* Center emblem & card title */}
-              <div className="my-auto flex flex-col items-center text-center">
+              <div className="my-auto flex w-full flex-col items-center overflow-hidden text-center">
                 <div
-                  className={`mb-2 flex items-center justify-center rounded-full border ${
+                  className={`flex items-center justify-center rounded-full border ${
                     isTiny
-                      ? 'h-6 w-6 text-xs'
+                      ? 'mb-1 h-5 w-5 text-[10px]'
                       : isSmall
-                        ? 'h-9 w-9 text-sm'
+                        ? 'mb-1.5 h-7 w-7 text-xs'
                         : isLarge
-                          ? 'h-20 w-20 text-3xl'
-                          : 'h-12 w-12 text-lg'
+                          ? 'mb-2 h-20 w-20 text-3xl'
+                          : 'mb-2 h-12 w-12 text-lg'
                   }`}
                   style={{
                     borderColor: `${suitMeta.accent}55`,
@@ -261,11 +265,11 @@ export const TarotCardFront: React.FC<CardFrontProps> = ({
                 </div>
 
                 <div
-                  className={`font-serif-display font-semibold leading-tight text-[#f3eee4] ${
+                  className={`max-w-full truncate font-serif-display font-semibold leading-tight text-[#f3eee4] ${
                     isTiny
-                      ? 'text-[11px]'
+                      ? 'text-[10px]'
                       : isSmall
-                        ? 'text-sm'
+                        ? 'text-xs'
                         : isLarge
                           ? 'text-3xl tracking-tight'
                           : 'text-base sm:text-lg'
@@ -276,8 +280,8 @@ export const TarotCardFront: React.FC<CardFrontProps> = ({
 
                 {!isTiny && (
                   <div
-                    className={`mt-0.5 font-serif-display tracking-wide text-[#a7adb9] ${
-                      isSmall ? 'text-[10px]' : isLarge ? 'text-base' : 'text-xs'
+                    className={`mt-0.5 max-w-full truncate font-serif-display leading-tight tracking-wide text-[#a7adb9] ${
+                      isSmall ? 'text-[8.5px]' : isLarge ? 'text-base' : 'text-xs'
                     }`}
                   >
                     {card.nameEn}
@@ -305,14 +309,16 @@ export const TarotCardFront: React.FC<CardFrontProps> = ({
               </div>
 
               {/* Bottom index */}
-              <div className="flex items-center justify-between text-[#8b92a1]">
-                <span className={`tabular-nums ${isTiny ? 'text-[9px]' : isLarge ? 'text-xs' : 'text-[10px]'}`}>
-                  #{String(card.id).padStart(2, '0')}
-                </span>
-                <span className={`${isTiny ? 'text-[9px]' : isLarge ? 'text-xs' : 'text-[10px]'}`}>
-                  {suitMeta.labelZh}
-                </span>
-              </div>
+              {!isSmall && (
+                <div className="flex items-center justify-between text-[#8b92a1]">
+                  <span className={`tabular-nums ${isTiny ? 'text-[8px]' : isLarge ? 'text-xs' : 'text-[10px]'}`}>
+                    #{String(card.id).padStart(2, '0')}
+                  </span>
+                  <span className={`${isTiny ? 'text-[8px]' : isLarge ? 'text-xs' : 'text-[10px]'}`}>
+                    {suitMeta.labelZh}
+                  </span>
+                </div>
+              )}
             </div>
           </div>
         )}

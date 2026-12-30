@@ -359,9 +359,9 @@ export const ShuffleDeckStage: React.FC<ShuffleDeckStageProps> = ({
         </p>
       </div>
 
-      {/* Action bar: cohesive height & centered alignment across mobile and desktop */}
-      <div className="flex w-full max-w-md flex-col items-center justify-center gap-2.5 sm:max-w-none sm:flex-row sm:gap-3.5">
-        <div className="glass-bar inline-flex h-11 items-center rounded-full p-1">
+      {/* Action bar: strictly centered across mobile & desktop with iOS safe-area inset */}
+      <div className="flex w-full flex-col items-center justify-center gap-2.5 sm:flex-row sm:gap-3.5">
+        <div className="glass-bar mx-auto inline-flex h-11 items-center justify-center rounded-full p-1 sm:mx-0">
           <button
             type="button"
             onClick={triggerRiffleShuffle}
@@ -387,7 +387,7 @@ export const ShuffleDeckStage: React.FC<ShuffleDeckStageProps> = ({
             soundEngine.playDraw();
             onProceedToFan();
           }}
-          className="inline-flex h-11 cursor-pointer items-center justify-center gap-2 rounded-full bg-[#c8a96e] px-7 text-sm font-semibold text-[#0b0e14] shadow-[0_8px_24px_rgba(200,169,110,0.28)] transition-transform duration-150 hover:bg-[#d8bc85] active:scale-[0.97]"
+          className="mx-auto inline-flex h-11 cursor-pointer items-center justify-center gap-2 rounded-full bg-[#c8a96e] px-7 text-sm font-semibold text-[#0b0e14] shadow-[0_8px_24px_rgba(200,169,110,0.28)] transition-transform duration-150 hover:bg-[#d8bc85] active:scale-[0.97] sm:mx-0"
         >
           <Sparkles className="h-4 w-4" />
           <span>展开牌扇抽牌</span>
