@@ -1,0 +1,55 @@
+{
+  "name": "tarot-batch-art",
+  "description": "Batch-generate style-locked 2:3 tarot card artworks anchored to style-ref-03-empress.jpg with visual QA and automatic WebP export into public/cards/.",
+  "entry": "workflow.py",
+  "args": {
+    "type": "object",
+    "additionalProperties": false,
+    "properties": {
+      "batch": {
+        "type": "string",
+        "enum": ["sample", "back", "major", "wands", "cups", "swords", "pentacles", "all"],
+        "default": "sample",
+        "description": "Preset card batch to generate. 'sample' generates 3 calibration cards (card-back, 00-the-fool, 01-the-magician)."
+      },
+      "card_ids": {
+        "type": "array",
+        "items": {
+          "type": ["string", "integer"]
+        },
+        "description": "Optional explicit list of card codes (e.g. '00-the-fool', 'card-back') or numeric IDs (0..77). Overrides 'batch' when non-empty."
+      },
+      "concurrency": {
+        "type": "integer",
+        "minimum": 1,
+        "maximum": 6,
+        "default": 3,
+        "description": "Number of cards generated concurrently per chunk."
+      },
+      "skip_existing": {
+        "type": "boolean",
+        "default": true,
+        "description": "Skip cards whose target .webp already exists in public/cards/ (enables safe resume)."
+      },
+      "qa_strict": {
+        "type": "boolean",
+        "default": true,
+        "description": "Visually inspect each generated card against style-ref-03-empress.jpg and automatically retry once if score < 8/10 or text/frame drifts."
+      },
+      "max_retries": {
+        "type": "integer",
+        "minimum": 0,
+        "maximum": 2,
+        "default": 1,
+        "description": "Maximum automatic regeneration retries per card when QA fails."
+      },
+      "max_cards": {
+        "type": "integer",
+        "minimum": 1,
+        "maximum": 79,
+        "default": 10,
+        "description": "Safety cap on total cards generated in a single workflow run."
+      }
+    }
+  }
+}

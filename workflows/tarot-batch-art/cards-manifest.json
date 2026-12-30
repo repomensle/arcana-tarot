@@ -1,0 +1,792 @@
+[
+  {
+    "id": "back",
+    "code": "card-back",
+    "outputFile": "card-back.webp",
+    "group": "back",
+    "nameZh": "统一牌背",
+    "topLabel": "",
+    "bottomTitle": "",
+    "scene": "Strictly 180-degree rotationally symmetrical ornate Art Nouveau celestial tarot card back on deep midnight slate-indigo sky with fine warm parchment outer edge, mirrored top and bottom golden celestial arches, four-pointed golden stars in all four corners, symmetrical crescent moons above and below, and a central intricate golden astrolabe sun-and-rose compass surrounded by delicate gilded botanical vines and tiny hand-drawn stars. No text or numerals anywhere."
+  },
+  {
+    "id": 0,
+    "code": "00-the-fool",
+    "outputFile": "00-the-fool.webp",
+    "group": "major",
+    "nameZh": "愚者",
+    "topLabel": "0",
+    "bottomTitle": "THE FOOL",
+    "scene": "A graceful youthful traveler poised lightly at the edge of a rocky mountain cliff overlooking misty pine valleys and a distant spire beneath a starry twilight sky with a pale crescent sun-moon. Wearing flowing ivory embroidered tunic with muted crimson cloak and golden floral wreath, holding a white rose gently in one hand and a wooden staff with a small tied bundle over the shoulder, accompanied by a small alert white dog leaping at the foreground among wildflowers."
+  },
+  {
+    "id": 1,
+    "code": "01-the-magician",
+    "outputFile": "01-the-magician.webp",
+    "group": "major",
+    "nameZh": "魔术师",
+    "topLabel": "I",
+    "bottomTitle": "THE MAGICIAN",
+    "scene": "An enigmatic aristocratic mage standing behind a carved stone altar draped in ivory linen under an arch of climbing red roses and white lilies. Wearing a cream brocade robe under a deep crimson mantle, with a delicate glowing golden infinity lemniscate floating above his dark wavy hair. Right hand raises a gilded wand toward the starry midnight sky, left hand points downward; on the altar rest a golden cup, a carved wand, a silver sword, and an engraved gold pentacle."
+  },
+  {
+    "id": 2,
+    "code": "02-the-high-priestess",
+    "outputFile": "02-the-high-priestess.webp",
+    "group": "major",
+    "nameZh": "女祭司",
+    "topLabel": "II",
+    "bottomTitle": "THE HIGH PRIESTESS",
+    "scene": "A serene ethereal priestess seated between two carved temple pillars (dark obsidian and pale ivory) draped with a tapestry of pomegranates and olive branches. Wearing flowing pale slate-blue and ivory embroidered vestments, a triple-moon golden diadem upon long dark flowing hair, holding a partially veiled antique scroll on her lap, with a luminous golden crescent moon resting at her feet and quiet starlit waters glimmering in the distance."
+  },
+  {
+    "id": 3,
+    "code": "03-the-empress",
+    "outputFile": "03-the-empress.webp",
+    "group": "major",
+    "nameZh": "皇后",
+    "topLabel": "III",
+    "bottomTitle": "THE EMPRESS",
+    "scene": "ANCHOR REFERENCE CARD: Regal young empress reclining gracefully on an antique throne marked with the golden Venus symbol, wearing a golden starburst floral crown, ivory gold-embroidered gown and deep crimson velvet cloak, holding a golden orb scepter, framed by a crescent moon, distant fairy-tale castle and waterfall, wheat stalks, roses, lilies, and a white rabbit in the foreground."
+  },
+  {
+    "id": 4,
+    "code": "04-the-emperor",
+    "outputFile": "04-the-emperor.webp",
+    "group": "major",
+    "nameZh": "皇帝",
+    "topLabel": "IV",
+    "bottomTitle": "THE EMPEROR",
+    "scene": "A sovereign bearded ruler seated with quiet authority upon a carved stone throne adorned with gilded ram heads, overlooking rugged misty mountain peaks and a fortified citadel under a starry midnight sky. Dressed in antique burnished bronze armor beneath a rich muted crimson velvet cloak, wearing a stately golden crown, holding an antique gold ankh scepter in his right hand and a celestial golden orb in his left, with laurel and thistles framing the foreground."
+  },
+  {
+    "id": 5,
+    "code": "05-the-hierophant",
+    "outputFile": "05-the-hierophant.webp",
+    "group": "major",
+    "nameZh": "教皇",
+    "topLabel": "V",
+    "bottomTitle": "THE HIEROPHANT",
+    "scene": "A wise venerable sage seated in a candlelit gothic stone sanctuary between twin carved pillars under starry arched vaults. Wearing layered cream brocade and muted crimson ceremonial vestments with intricate gold embroidery and a triple-tiered golden crown, raising one hand in serene blessing while holding an ornate triple-cross golden staff in the other; two crossed antique golden keys rest upon a velvet cushion flanked by white lilies and roses in the foreground."
+  },
+  {
+    "id": 6,
+    "code": "06-the-lovers",
+    "outputFile": "06-the-lovers.webp",
+    "group": "major",
+    "nameZh": "恋人",
+    "topLabel": "VI",
+    "bottomTitle": "THE LOVERS",
+    "scene": "Two graceful figures standing in an enchanted nocturnal botanical garden between a fruiting apple tree entwined with a golden serpent and a tree of twelve luminous golden flames. Above them against the starry midnight sky, a radiant winged celestial angel spreads delicate gilded wings beneath a warm golden sun-halo. Dressed in flowing ivory linen and muted crimson drapery, hands gently reaching toward one another amidst white lilies and deep red roses."
+  },
+  {
+    "id": 7,
+    "code": "07-the-chariot",
+    "outputFile": "07-the-chariot.webp",
+    "group": "major",
+    "nameZh": "战车",
+    "topLabel": "VII",
+    "bottomTitle": "THE CHARIOT",
+    "scene": "A poised young knight-victor standing tall inside an ornate gilded stone chariot beneath a star-spangled midnight canopy, driving forward past a distant walled castle and moonlit river. Wearing antique silver-gold armor with crescent moon pauldrons and a starry laurel crown, holding a gilded wand; in the foreground two regal sphinxes—one ivory-cream and one midnight-charcoal—sit calmly side by side framing the lower border."
+  },
+  {
+    "id": 8,
+    "code": "08-strength",
+    "outputFile": "08-strength.webp",
+    "group": "major",
+    "nameZh": "力量",
+    "topLabel": "VIII",
+    "bottomTitle": "STRENGTH",
+    "scene": "A gentle yet resolute woman in a flowing ivory embroidered gown garlanded with pale roses and olive leaves, leaning calmly to place her delicate hands softly around the jaw and golden mane of a magnificent lion. A luminous golden infinity lemniscate floats delicately above her wavy chestnut hair against a twilight mountain valley and starry indigo sky, with wildflowers and poppies blooming in the foreground."
+  },
+  {
+    "id": 9,
+    "code": "09-the-hermit",
+    "outputFile": "09-the-hermit.webp",
+    "group": "major",
+    "nameZh": "隐士",
+    "topLabel": "IX",
+    "bottomTitle": "THE HERMIT",
+    "scene": "A solitary cloaked sage standing quietly atop a snow-dusted rocky summit overlooking vast misty pine valleys beneath a deep starry midnight sky. Wrapped in a weathered slate-grey and warm taupe hooded robe with fine ink folds, leaning on a gnarled wooden staff in his left hand while raising an antique brass lantern containing a softly glowing six-pointed golden star in his right, casting warm golden light across his serene face."
+  },
+  {
+    "id": 10,
+    "code": "10-wheel-of-fortune",
+    "outputFile": "10-wheel-of-fortune.webp",
+    "group": "major",
+    "nameZh": "命运之轮",
+    "topLabel": "X",
+    "bottomTitle": "WHEEL OF FORTUNE",
+    "scene": "An intricate antique golden celestial wheel inscribed with alchemical glyphs and delicate filigree floating centered against swirling twilight clouds and a starry midnight sky. A regal golden sphinx holding a sword perches calmly atop the wheel, a sinuous serpent descends along the left rim, and a jackal-headed guardian rises on the right; four classical winged emblem creatures peek delicately from the billowing ivory-gold cloud corners holding ancient books."
+  },
+  {
+    "id": 11,
+    "code": "11-justice",
+    "outputFile": "11-justice.webp",
+    "group": "major",
+    "nameZh": "正义",
+    "topLabel": "XI",
+    "bottomTitle": "JUSTICE",
+    "scene": "A composed, dignified lady of justice seated squarely upon a carved marble throne between twin stone pillars draped in muted crimson velvet beneath a starlit archway. Wearing a golden circlet with a single sapphire jewel and an ivory-and-crimson brocade gown, holding a gleaming upright double-edged sword in her right hand and perfectly balanced antique brass scales in her left, with olive branches and parchment scrolls framing the foreground."
+  },
+  {
+    "id": 12,
+    "code": "12-the-hanged-man",
+    "outputFile": "12-the-hanged-man.webp",
+    "group": "major",
+    "nameZh": "倒吊人",
+    "topLabel": "XII",
+    "bottomTitle": "THE HANGED MAN",
+    "scene": "A tranquil, serene youth suspended gracefully upside down by one ankle from an ancient living T-shaped tree sprouting delicate olive leaves and gilded blossoms against a starry indigo sky. His free leg crosses calmly in a figure-four pose, hands folded behind him, dressed in soft ivory linen and muted crimson breeches; a luminous sunburst golden halo radiates softly around his peaceful head above mossy foreground ferns."
+  },
+  {
+    "id": 13,
+    "code": "13-death",
+    "outputFile": "13-death.webp",
+    "group": "major",
+    "nameZh": "死神",
+    "topLabel": "XIII",
+    "bottomTitle": "DEATH",
+    "scene": "A poetic, solemn pale knight in ornate dark-iron and antique-gold filigree armor riding a serene ivory steed along a quiet river valley toward twin stone towers where a warm golden dawn rises beneath a fading starry sky. Carrying a dark midnight banner embroidered with a luminous five-petaled white mystic rose; wilted crimson roses and fresh white lily buds bloom side by side in the foreground symbolizing transformation and rebirth."
+  },
+  {
+    "id": 14,
+    "code": "14-temperance",
+    "outputFile": "14-temperance.webp",
+    "group": "major",
+    "nameZh": "节制",
+    "topLabel": "XIV",
+    "bottomTitle": "TEMPERANCE",
+    "scene": "A serene winged angel with delicate feathered ivory-gold wings standing gracefully at the edge of a quiet woodland pond, one bare foot resting on mossy stone and the other dipping into shimmering water. Dressed in flowing cream embroidered robes with a golden triangle emblem at the chest, gently pouring a luminous silver-gold stream of water between two antique golden chalices, framed by blooming irises and a distant golden mountain sunrise."
+  },
+  {
+    "id": 15,
+    "code": "15-the-devil",
+    "outputFile": "15-the-devil.webp",
+    "group": "major",
+    "nameZh": "恶魔",
+    "topLabel": "XV",
+    "bottomTitle": "THE DEVIL",
+    "scene": "A theatrical gothic horned spirit with dark moth-like bat wings perched solemnly atop a carved obsidian pedestal beneath a starry nocturnal vault, holding a smoldering antique brass torch downward with a faint golden inverted pentagram above its brow. Below in the foreground, two elegant figures draped in tattered ivory and crimson silk stand loosely linked to the pedestal by slender golden chains that clearly hang slack enough to slip off, amidst dark roses and thorny ivy."
+  },
+  {
+    "id": 16,
+    "code": "16-the-tower",
+    "outputFile": "16-the-tower.webp",
+    "group": "major",
+    "nameZh": "高塔",
+    "topLabel": "XVI",
+    "bottomTitle": "THE TOWER",
+    "scene": "A tall medieval stone spire perched atop a dramatic craggy cliff struck by a jagged bolt of luminous antique-gold lightning from storm-tossed midnight clouds. The gilded crown atop the tower tilts and breaks free amidst floating embers, golden sparks, and falling masonry; two cloaked figures tumble gracefully through swirling mist toward dark ocean waves below, painted with vintage watercolor restraint and fine ink cross-hatching."
+  },
+  {
+    "id": 17,
+    "code": "17-the-star",
+    "outputFile": "17-the-star.webp",
+    "group": "major",
+    "nameZh": "星星",
+    "topLabel": "XVII",
+    "bottomTitle": "THE STAR",
+    "scene": "A luminous, serene maiden draped gently in sheer flowing ivory silk kneeling gracefully beside a tranquil moonlit pool in a lush twilight valley. From two ornate antique golden pitchers she pours shimmering streams of water back into the pond and onto mossy earth; above her in the deep midnight-indigo sky glows one grand eight-pointed golden star surrounded by seven smaller radiant stars, while an ibis rests quietly in a slender tree nearby."
+  },
+  {
+    "id": 18,
+    "code": "18-the-moon",
+    "outputFile": "18-the-moon.webp",
+    "group": "major",
+    "nameZh": "月亮",
+    "topLabel": "XVIII",
+    "bottomTitle": "THE MOON",
+    "scene": "A dreamlike full antique-gold moon cradling a faint serene crescent profile shining high over a winding misty path that stretches between two pale gothic stone towers toward distant mountains. Drops of golden dew fall softly through the starry indigo night; a wild grey wolf and a pale hound sit facing each other on either side of the path, while a delicately inked crayfish emerges from a dark foreground pool framed by reeds and pale water lilies."
+  },
+  {
+    "id": 19,
+    "code": "19-the-sun",
+    "outputFile": "19-the-sun.webp",
+    "group": "major",
+    "nameZh": "太阳",
+    "topLabel": "XIX",
+    "bottomTitle": "THE SUN",
+    "scene": "A magnificent radiant antique-gold sun with alternating straight and wavy gilded rays shining warmly against a deep twilight-blue sky lined with faint stars above an old stone garden wall overflowing with lush golden sunflowers. In the foreground a joyful child crowned with marigolds and tiny feathers rides a gentle white horse draped in ivory cloth, holding aloft a flowing muted crimson silk banner catching the warm golden breeze."
+  },
+  {
+    "id": 20,
+    "code": "20-judgement",
+    "outputFile": "20-judgement.webp",
+    "group": "major",
+    "nameZh": "审判",
+    "topLabel": "XX",
+    "bottomTitle": "JUDGEMENT",
+    "scene": "High in a starry indigo sky parted by soft gilded clouds, a majestic winged archangel in flowing cream and crimson robes blows a slender antique brass trumpet hung with a white banner bearing a muted red cross. Below across a misty twilight sea and snow-capped horizon, serene figures in pale ivory shrouds rise gracefully with open arms from floating stone caskets, bathed in warm ascending golden light rays."
+  },
+  {
+    "id": 21,
+    "code": "21-the-world",
+    "outputFile": "21-the-world.webp",
+    "group": "major",
+    "nameZh": "世界",
+    "topLabel": "XXI",
+    "bottomTitle": "THE WORLD",
+    "scene": "A graceful celestial dancer wrapped in a floating muted crimson silk ribbon suspended effortlessly at the center of a grand oval botanical laurel wreath tied with crimson bands against a starry midnight sky. Holding two slender gilded wands with serene triumph; in the four soft cloud-framed corners appear subtle sculpted emblems of an angel, eagle, lion, and bull in antique gold and sepia ink."
+  },
+  {
+    "id": 22,
+    "code": "22-ace-of-wands",
+    "outputFile": "22-ace-of-wands.webp",
+    "group": "wands",
+    "nameZh": "权杖王牌",
+    "topLabel": "I",
+    "bottomTitle": "ACE OF WANDS",
+    "scene": "An ethereal pale hand emerging from luminous ivory-gold twilight clouds holding upright a tall intricately carved wooden wand sprouting fresh green olive leaves and delicate gilded blossoms, with floating embers and drifting golden leaves over a distant medieval hilltop castle and winding river beneath a starry midnight sky."
+  },
+  {
+    "id": 23,
+    "code": "23-two-of-wands",
+    "outputFile": "23-two-of-wands.webp",
+    "group": "wands",
+    "nameZh": "权杖二",
+    "topLabel": "II",
+    "bottomTitle": "TWO OF WANDS",
+    "scene": "A contemplative nobleman in deep crimson velvet cloak and ivory tunic standing on a high castle stone parapet overlooking a moonlit harbor and distant misty mountains. One hand rests on an upright carved wooden wand anchored to the stone wall beside a second twin wand, while his other hand holds a delicate antique brass armillary globe catching the golden starlight."
+  },
+  {
+    "id": 24,
+    "code": "24-three-of-wands",
+    "outputFile": "24-three-of-wands.webp",
+    "group": "wands",
+    "nameZh": "权杖三",
+    "topLabel": "III",
+    "bottomTitle": "THREE OF WANDS",
+    "scene": "A cloaked voyager viewed in three-quarter rear profile standing atop a grassy cliff overlooking a shimmering golden-lit twilight sea dotted with three vintage tall-masted sailing ships. Three upright sprouting wooden wands are planted firmly into the rocky promontory beside him, framed by wind-swept wildflowers and a pale crescent moon above."
+  },
+  {
+    "id": 25,
+    "code": "25-four-of-wands",
+    "outputFile": "25-four-of-wands.webp",
+    "group": "wands",
+    "nameZh": "权杖四",
+    "topLabel": "IV",
+    "bottomTitle": "FOUR OF WANDS",
+    "scene": "Four tall carved wooden wands erected as a festive pergola draped with lush garlands of crimson roses, golden wheat, and trailing ivy in a candlelit castle courtyard. Beneath the floral canopy two joyous figures in cream and muted crimson medieval attire raise small bouquets in celebration, with warm castle windows glowing under the starry night sky."
+  },
+  {
+    "id": 26,
+    "code": "26-five-of-wands",
+    "outputFile": "26-five-of-wands.webp",
+    "group": "wands",
+    "nameZh": "权杖五",
+    "topLabel": "V",
+    "bottomTitle": "FIVE OF WANDS",
+    "scene": "Five spirited young duelists in vintage embroidered tunics of ivory, olive, slate-blue, and muted crimson crossing five tall wooden staves dynamically on a grassy hillside at dusk. Their staves form an energetic criss-cross geometry in the center without bloodshed, surrounded by drifting leaves, stone ruins, and a starry indigo sky."
+  },
+  {
+    "id": 27,
+    "code": "27-six-of-wands",
+    "outputFile": "27-six-of-wands.webp",
+    "group": "wands",
+    "nameZh": "权杖六",
+    "topLabel": "VI",
+    "bottomTitle": "SIX OF WANDS",
+    "scene": "A triumphant young rider crowned with golden laurel seated proudly upon a caparisoned white horse draped in forest-olive and gold cloth, holding aloft a wooden wand topped with a woven laurel wreath. Five companions on foot raise upright staves behind him along a torch-lit cobblestone approach beneath a starry night sky."
+  },
+  {
+    "id": 28,
+    "code": "28-seven-of-wands",
+    "outputFile": "28-seven-of-wands.webp",
+    "group": "wands",
+    "nameZh": "权杖七",
+    "topLabel": "VII",
+    "bottomTitle": "SEVEN OF WANDS",
+    "scene": "A resolute defender in an olive tunic and crimson sash standing firm atop a craggy pine-lined ridge, gripping a long sprouting wooden staff diagonally to parry six rising wooden wands thrust upward from the misty slope below. Illuminated by a dramatic pale golden crescent moon amidst dark swirling twilight clouds."
+  },
+  {
+    "id": 29,
+    "code": "29-eight-of-wands",
+    "outputFile": "29-eight-of-wands.webp",
+    "group": "wands",
+    "nameZh": "权杖八",
+    "topLabel": "VIII",
+    "bottomTitle": "EIGHT OF WANDS",
+    "scene": "Eight slender sprouting wooden wands soaring swiftly in harmonious parallel diagonal flight across an expansive starry twilight sky above a tranquil valley, winding silver river, and distant hilltop fortress, trailing delicate golden sparks and drifting olive leaves."
+  },
+  {
+    "id": 30,
+    "code": "30-nine-of-wands",
+    "outputFile": "30-nine-of-wands.webp",
+    "group": "wands",
+    "nameZh": "权杖九",
+    "topLabel": "IX",
+    "bottomTitle": "NINE OF WANDS",
+    "scene": "A weary yet steadfast sentinel with a clean linen cloth wrapped around his brow leaning attentively on a carved wooden staff beside a palisade of eight upright sprouting wands standing guard along a misty twilight hilltop, lantern light glimmering softly from a distant watchtower."
+  },
+  {
+    "id": 31,
+    "code": "31-ten-of-wands",
+    "outputFile": "31-ten-of-wands.webp",
+    "group": "wands",
+    "nameZh": "权杖十",
+    "topLabel": "X",
+    "bottomTitle": "TEN OF WANDS",
+    "scene": "A lone cloaked figure bent forward along a winding country road at twilight, cradling a heavy bound bundle of ten tall sprouting wooden staves in both arms while pressing steadily toward the warm golden lights of a distant medieval stone town beneath a starry indigo sky."
+  },
+  {
+    "id": 32,
+    "code": "32-page-of-wands",
+    "outputFile": "32-page-of-wands.webp",
+    "group": "wands",
+    "nameZh": "权杖侍从",
+    "topLabel": "PAGE",
+    "bottomTitle": "PAGE OF WANDS",
+    "scene": "A bright-eyed youthful courier in a golden-ochre embroidered tunic patterned with tiny salamanders and a plumed velvet cap standing amidst warm desert dunes and ancient sandstone ruins under a starry crescent sky, gazing with wonder at a tall blooming wooden wand held upright in both hands."
+  },
+  {
+    "id": 33,
+    "code": "33-knight-of-wands",
+    "outputFile": "33-knight-of-wands.webp",
+    "group": "wands",
+    "nameZh": "权杖骑士",
+    "topLabel": "KNIGHT",
+    "bottomTitle": "KNIGHT OF WANDS",
+    "scene": "A dashing armored knight with fluttering crimson helmet plumes and a gold salamander surcoat riding a rearing chestnut steed across moonlit desert dunes toward distant pyramids, brandishing a sprouting wooden wand aloft as golden sparks dance through the twilight air."
+  },
+  {
+    "id": 34,
+    "code": "34-queen-of-wands",
+    "outputFile": "34-queen-of-wands.webp",
+    "group": "wands",
+    "nameZh": "权杖王后",
+    "topLabel": "QUEEN",
+    "bottomTitle": "QUEEN OF WANDS",
+    "scene": "A charismatic, poised queen seated gracefully on a carved stone throne adorned with twin golden lions, wearing a radiant gold-and-ivory brocade gown with a muted crimson mantle and a leafy golden crown. Holding a blooming sunflower in her left hand and a sprouting wooden staff in her right, with a sleek attentive black cat seated calmly at her feet in the foreground."
+  },
+  {
+    "id": 35,
+    "code": "35-king-of-wands",
+    "outputFile": "35-king-of-wands.webp",
+    "group": "wands",
+    "nameZh": "权杖国王",
+    "topLabel": "KING",
+    "bottomTitle": "KING OF WANDS",
+    "scene": "A visionary, commanding king seated upright on a high-backed wooden throne carved with lions and salamanders draped in deep crimson tapestry, wearing antique gilded armor under an ochre-gold embroidered cloak and flame-tipped crown, gripping a tall blossoming wand while a small golden salamander rests beside his boot."
+  },
+  {
+    "id": 36,
+    "code": "36-ace-of-cups",
+    "outputFile": "36-ace-of-cups.webp",
+    "group": "cups",
+    "nameZh": "圣杯王牌",
+    "topLabel": "I",
+    "bottomTitle": "ACE OF CUPS",
+    "scene": "A luminous pale hand emerging from soft twilight clouds cradling an intricately embossed antique golden chalice overflowing with five shimmering streams of silver-blue water into a tranquil moonlit lotus pond below, while a graceful white dove descends gently toward the cup beneath a starry midnight sky."
+  },
+  {
+    "id": 37,
+    "code": "37-two-of-cups",
+    "outputFile": "37-two-of-cups.webp",
+    "group": "cups",
+    "nameZh": "圣杯二",
+    "topLabel": "II",
+    "bottomTitle": "TWO OF CUPS",
+    "scene": "Two graceful figures crowned with pale blossoms standing face to face in a quiet moonlit courtyard beside a distant villa, tenderly raising and exchanging two ornate golden chalices. Above their joined gesture floats a delicate gilded caduceus topped with a small winged lion emblem beneath a serene crescent moon and starry sky."
+  },
+  {
+    "id": 38,
+    "code": "38-three-of-cups",
+    "outputFile": "38-three-of-cups.webp",
+    "group": "cups",
+    "nameZh": "圣杯三",
+    "topLabel": "III",
+    "bottomTitle": "THREE OF CUPS",
+    "scene": "Three joyful maidens wearing flowing vintage gowns of ivory, muted crimson, and soft sage green dancing in a graceful circle amidst an autumn harvest garden overflowing with grapes, pomegranates, pumpkins, and roses, raising three antique golden goblets together in celebration beneath a starry twilight sky."
+  },
+  {
+    "id": 39,
+    "code": "39-four-of-cups",
+    "outputFile": "39-four-of-cups.webp",
+    "group": "cups",
+    "nameZh": "圣杯四",
+    "topLabel": "IV",
+    "bottomTitle": "FOUR OF CUPS",
+    "scene": "A wistful youth in ivory and slate-blue tunic seated cross-legged beneath an ancient weeping tree on a quiet mossy hillside, gazing pensively down at three golden chalices lined before him on the grass while a luminous fourth golden chalice is offered gently from a soft twilight cloud beside his shoulder."
+  },
+  {
+    "id": 40,
+    "code": "40-five-of-cups",
+    "outputFile": "40-five-of-cups.webp",
+    "group": "cups",
+    "nameZh": "圣杯五",
+    "topLabel": "V",
+    "bottomTitle": "FIVE OF CUPS",
+    "scene": "A solitary figure draped in a long dark slate-indigo hooded cloak standing sorrowfully along a misty river bank looking down at three overturned golden chalices spilling dark wine onto mossy stones, while two upright intact golden chalices stand quietly behind them near an arched stone bridge leading to a warm lit castle in the distance."
+  },
+  {
+    "id": 41,
+    "code": "41-six-of-cups",
+    "outputFile": "41-six-of-cups.webp",
+    "group": "cups",
+    "nameZh": "圣杯六",
+    "topLabel": "VI",
+    "bottomTitle": "SIX OF CUPS",
+    "scene": "A nostalgic candlelit medieval garden courtyard where two gentle youths in vintage embroidered tunics stand beside stone steps; one tenders an antique golden chalice overflowing with delicate star-shaped white blossoms to the other, surrounded by five more flower-filled golden chalices arranged gracefully on mossy plinths."
+  },
+  {
+    "id": 42,
+    "code": "42-seven-of-cups",
+    "outputFile": "42-seven-of-cups.webp",
+    "group": "cups",
+    "nameZh": "圣杯七",
+    "topLabel": "VII",
+    "bottomTitle": "SEVEN OF CUPS",
+    "scene": "A silhouetted cloaked dreamer seen from behind gazing upward at seven ornate golden chalices floating upon swirling misty moonlit clouds in a starry midnight sky; emerging poetically from the cups are a tiny castle, antique jewels, a laurel wreath, a coiled dragon, a veiled glowing figure, a golden serpent, and a serene sculpted bust."
+  },
+  {
+    "id": 43,
+    "code": "43-eight-of-cups",
+    "outputFile": "43-eight-of-cups.webp",
+    "group": "cups",
+    "nameZh": "圣杯八",
+    "topLabel": "VIII",
+    "bottomTitle": "EIGHT OF CUPS",
+    "scene": "A solitary traveler wrapped in a muted crimson cloak walking quietly away with a wooden walking staff toward rugged moonlit mountains and a winding misty river, leaving behind eight neatly stacked antique golden chalices in the foreground under an eclipsed pale golden crescent moon in a deep starry sky."
+  },
+  {
+    "id": 44,
+    "code": "44-nine-of-cups",
+    "outputFile": "44-nine-of-cups.webp",
+    "group": "cups",
+    "nameZh": "圣杯九",
+    "topLabel": "IX",
+    "bottomTitle": "NINE OF CUPS",
+    "scene": "A contented, richly dressed patron wearing an ivory embroidered caftan and crimson velvet cap seated relaxed with folded arms on a carved wooden bench inside a cozy candlelit alcove; behind him on a curved slate-blue velvet draped shelf gleam nine ornate golden chalices arranged in a stately arc."
+  },
+  {
+    "id": 45,
+    "code": "45-ten-of-cups",
+    "outputFile": "45-ten-of-cups.webp",
+    "group": "cups",
+    "nameZh": "圣杯十",
+    "topLabel": "X",
+    "bottomTitle": "TEN OF CUPS",
+    "scene": "A warm, harmonious couple standing arm-in-arm in a blooming twilight meadow beside a quiet stone cottage and gentle river while two joyful children dance nearby; arching gracefully across the starry indigo sky above them glows a delicate vintage-gold and pastel rainbow cradling ten luminous golden chalices."
+  },
+  {
+    "id": 46,
+    "code": "46-page-of-cups",
+    "outputFile": "46-page-of-cups.webp",
+    "group": "cups",
+    "nameZh": "圣杯侍从",
+    "topLabel": "PAGE",
+    "bottomTitle": "PAGE OF CUPS",
+    "scene": "A dreamy, artistic youth in a slate-blue tunic embroidered with golden lotus motifs and a flowing silk cap standing along a misty twilight shoreline with gentle waves behind, holding an ornate golden chalice out of which a whimsical silver-blue fish peeks playfully."
+  },
+  {
+    "id": 47,
+    "code": "47-knight-of-cups",
+    "outputFile": "47-knight-of-cups.webp",
+    "group": "cups",
+    "nameZh": "圣杯骑士",
+    "topLabel": "KNIGHT",
+    "bottomTitle": "KNIGHT OF CUPS",
+    "scene": "A poetic knight in polished antique silver armor adorned with small feathered wings on his helmet and boots, riding a calm white horse at a measured pace toward a shimmering twilight stream and distant hills, extending a single gleaming golden chalice like a romantic offering."
+  },
+  {
+    "id": 48,
+    "code": "48-queen-of-cups",
+    "outputFile": "48-queen-of-cups.webp",
+    "group": "cups",
+    "nameZh": "圣杯王后",
+    "topLabel": "QUEEN",
+    "bottomTitle": "QUEEN OF CUPS",
+    "scene": "An empathetic, ethereal queen seated upon a sculpted pearl-and-stone throne carved with sea-nymphs at the edge of tranquil moonlit ocean waves, draped in flowing ivory and misty cerulean embroidered silk, gazing tenderly into an intricate lidded golden chalice held delicately in both hands amidst sea shells and water lilies."
+  },
+  {
+    "id": 49,
+    "code": "49-king-of-cups",
+    "outputFile": "49-king-of-cups.webp",
+    "group": "cups",
+    "nameZh": "圣杯国王",
+    "topLabel": "KING",
+    "bottomTitle": "KING OF CUPS",
+    "scene": "A calm, wise king seated steadily upon a carved stone throne resting on a rocky islet amidst rolling twilight ocean waves, wearing layered muted teal-blue and antique gold robes with a golden fish amulet; holding a golden chalice gently in one hand and a short scepter in the other while a distant ship sails smoothly across the starry horizon."
+  },
+  {
+    "id": 50,
+    "code": "50-ace-of-swords",
+    "outputFile": "50-ace-of-swords.webp",
+    "group": "swords",
+    "nameZh": "宝剑王牌",
+    "topLabel": "I",
+    "bottomTitle": "ACE OF SWORDS",
+    "scene": "A luminous pale hand emerging from crisp twilight clouds gripping vertically a gleaming double-edged silver-and-gold sword whose blade pierces a floating antique golden crown draped with trailing olive and palm branches, soaring above jagged misty mountain peaks beneath a clear starry indigo sky."
+  },
+  {
+    "id": 51,
+    "code": "51-two-of-swords",
+    "outputFile": "51-two-of-swords.webp",
+    "group": "swords",
+    "nameZh": "宝剑二",
+    "topLabel": "II",
+    "bottomTitle": "TWO OF SWORDS",
+    "scene": "A poised woman in flowing ivory pleated robes with a soft linen blindfold seated symmetrically upon a carved stone bench facing away from a calm moonlit sea dotted with jagged dark reefs, holding two long slender silver swords crossed evenly over her chest beneath a luminous golden crescent moon."
+  },
+  {
+    "id": 52,
+    "code": "52-three-of-swords",
+    "outputFile": "52-three-of-swords.webp",
+    "group": "swords",
+    "nameZh": "宝剑三",
+    "topLabel": "III",
+    "bottomTitle": "THREE OF SWORDS",
+    "scene": "An iconic poetic emblem: a sculpted muted crimson velvet-toned heart suspended cleanly against sweeping twilight storm clouds and delicate slanting silver rain lines, cleanly pierced by three slender antique-gold and silver swords in balanced symmetry, framed by dark thorny rose vines and falling petals at the base."
+  },
+  {
+    "id": 53,
+    "code": "53-four-of-swords",
+    "outputFile": "53-four-of-swords.webp",
+    "group": "swords",
+    "nameZh": "宝剑四",
+    "topLabel": "IV",
+    "bottomTitle": "FOUR OF SWORDS",
+    "scene": "A tranquil medieval stone chapel bathed in soft moonlight filtering through an arched stained-glass window; a serene resting knight lies peacefully with palms folded atop a carved stone effigy, one gleaming sword resting along the tomb's side and three swords mounted neatly vertically on the chapel wall above."
+  },
+  {
+    "id": 54,
+    "code": "54-five-of-swords",
+    "outputFile": "54-five-of-swords.webp",
+    "group": "swords",
+    "nameZh": "宝剑五",
+    "topLabel": "V",
+    "bottomTitle": "FIVE OF SWORDS",
+    "scene": "A windswept coastal bluff under dramatic streaked twilight clouds where a calculating figure in muted olive and crimson tunic gathers three slender swords over his shoulder while glancing back at two defeated figures walking quietly away toward choppy slate-blue waves, leaving two swords resting on the rocky foreground."
+  },
+  {
+    "id": 55,
+    "code": "55-six-of-swords",
+    "outputFile": "55-six-of-swords.webp",
+    "group": "swords",
+    "nameZh": "宝剑六",
+    "topLabel": "VI",
+    "bottomTitle": "SIX OF SWORDS",
+    "scene": "A quiet wooden ferryboat gliding gently across a misty twilight river from rippling waters on the right toward glassy calm waters and a distant tree-lined shore; a cloaked ferryman poles steadily from the stern while a veiled passenger and small child sit peacefully beside six upright slender swords planted in the bow."
+  },
+  {
+    "id": 56,
+    "code": "56-seven-of-swords",
+    "outputFile": "56-seven-of-swords.webp",
+    "group": "swords",
+    "nameZh": "宝剑七",
+    "topLabel": "VII",
+    "bottomTitle": "SEVEN OF SWORDS",
+    "scene": "A clever agile figure in a hooded olive-and-crimson cloak slipping quietly away on tiptoe across a moonlit meadow, glancing back over his shoulder while carrying five gleaming swords cradled in his arms, leaving two upright swords planted beside distant striped medieval pavilion tents under a starry indigo sky."
+  },
+  {
+    "id": 57,
+    "code": "57-eight-of-swords",
+    "outputFile": "57-eight-of-swords.webp",
+    "group": "swords",
+    "nameZh": "宝剑八",
+    "topLabel": "VIII",
+    "bottomTitle": "EIGHT OF SWORDS",
+    "scene": "A graceful blindfolded woman in a softly draped muted crimson gown bound loosely by pale silk ribbons standing cautiously on wet mossy earth beside shallow tidal water, encircled on both sides by eight upright silver swords planted in the ground while a distant hilltop castle rises through twilight mist."
+  },
+  {
+    "id": 58,
+    "code": "58-nine-of-swords",
+    "outputFile": "58-nine-of-swords.webp",
+    "group": "swords",
+    "nameZh": "宝剑九",
+    "topLabel": "IX",
+    "bottomTitle": "NINE OF SWORDS",
+    "scene": "An intimate nocturnal bedchamber where a troubled figure sits upright on an antique carved wooden bed draped with an embroidered quilt of roses and zodiac stars, pressing both hands gently over their eyes in sleepless worry; mounted cleanly in parallel horizontal rows on the dark midnight wall behind gleam nine silver swords."
+  },
+  {
+    "id": 59,
+    "code": "59-ten-of-swords",
+    "outputFile": "59-ten-of-swords.webp",
+    "group": "swords",
+    "nameZh": "宝剑十",
+    "topLabel": "X",
+    "bottomTitle": "TEN OF SWORDS",
+    "scene": "A solemn poetic dawn scene along a quiet rocky shoreline where a cloaked figure in muted crimson drapery lies still on the ground pierced cleanly by ten upright slender swords silhouetted against a dark starry sky that breaks at the horizon into a luminous warm band of pale antique-gold sunrise over calm distant mountains."
+  },
+  {
+    "id": 60,
+    "code": "60-page-of-swords",
+    "outputFile": "60-page-of-swords.webp",
+    "group": "swords",
+    "nameZh": "宝剑侍从",
+    "topLabel": "PAGE",
+    "bottomTitle": "PAGE OF SWORDS",
+    "scene": "An alert, swift-footed youth with windblown dark hair standing poised atop a breezy rocky knoll under billowing twilight clouds and a flock of soaring silhouettes of birds, wearing an embroidered slate-and-ivory tunic and gripping a gleaming silver sword cleanly at the ready with both hands."
+  },
+  {
+    "id": 61,
+    "code": "61-knight-of-swords",
+    "outputFile": "61-knight-of-swords.webp",
+    "group": "swords",
+    "nameZh": "宝剑骑士",
+    "topLabel": "KNIGHT",
+    "bottomTitle": "KNIGHT OF SWORDS",
+    "scene": "A fierce, swift knight in gleaming silver-filigree armor with a billowing crimson cape charging forward upon a galloping white steed across wind-bent cypress trees and swirling storm clouds, leveling a shining sword straight ahead with razor-sharp determination under a bright crescent moon."
+  },
+  {
+    "id": 62,
+    "code": "62-queen-of-swords",
+    "outputFile": "62-queen-of-swords.webp",
+    "group": "swords",
+    "nameZh": "宝剑王后",
+    "topLabel": "QUEEN",
+    "bottomTitle": "QUEEN OF SWORDS",
+    "scene": "A clear-eyed, regal queen seated in refined three-quarter profile upon a carved stone throne embossed with delicate butterflies and crescent moons high above drifting twilight clouds, dressed in pale silver-blue silk and an ivory embroidered cloak, holding an upright gleaming silver sword in her right hand while extending her left hand calmly outward as a lone bird glides across the starry sky."
+  },
+  {
+    "id": 63,
+    "code": "63-king-of-swords",
+    "outputFile": "63-king-of-swords.webp",
+    "group": "swords",
+    "nameZh": "宝剑国王",
+    "topLabel": "KING",
+    "bottomTitle": "KING OF SWORDS",
+    "scene": "An authoritative, composed king seated squarely upon a high stone throne carved with delicate wings and crescent motifs overlooking distant misty cypresses and lofty twilight clouds, wearing deep slate-indigo velvet robes with antique gold trim and a stately crown, holding a gleaming straight sword upright in his right hand."
+  },
+  {
+    "id": 64,
+    "code": "64-ace-of-pentacles",
+    "outputFile": "64-ace-of-pentacles.webp",
+    "group": "pentacles",
+    "nameZh": "星币王牌",
+    "topLabel": "I",
+    "bottomTitle": "ACE OF PENTACLES",
+    "scene": "A luminous pale hand emerging from soft twilight clouds presenting an intricately engraved antique golden pentacle coin glowing warmly above an abundant walled botanical garden brimming with white lilies, crimson roses, and a blooming floral archway opening onto a peaceful winding path toward distant moonlit mountains."
+  },
+  {
+    "id": 65,
+    "code": "65-two-of-pentacles",
+    "outputFile": "65-two-of-pentacles.webp",
+    "group": "pentacles",
+    "nameZh": "星币二",
+    "topLabel": "II",
+    "bottomTitle": "TWO OF PENTACLES",
+    "scene": "A nimble, cheerful performer in a vintage crimson-and-ivory doublet and pointed velvet cap balancing lightly on one foot beside a rolling twilight sea where two wooden ships ride gentle waves; in his hands two engraved golden pentacles dance effortlessly inside a flowing golden infinity ribbon."
+  },
+  {
+    "id": 66,
+    "code": "66-three-of-pentacles",
+    "outputFile": "66-three-of-pentacles.webp",
+    "group": "pentacles",
+    "nameZh": "星币三",
+    "topLabel": "III",
+    "bottomTitle": "THREE OF PENTACLES",
+    "scene": "Inside a soaring candlelit gothic cathedral archway, a focused young master artisan stands upon a wooden bench chiseling three intricate golden pentacles into the stone arch while an architect holding a parchment blueprint and a hooded monk look on approvingly in warm golden lamplight."
+  },
+  {
+    "id": 67,
+    "code": "67-four-of-pentacles",
+    "outputFile": "67-four-of-pentacles.webp",
+    "group": "pentacles",
+    "nameZh": "星币四",
+    "topLabel": "IV",
+    "bottomTitle": "FOUR OF PENTACLES",
+    "scene": "A guarded merchant lord in a richly embroidered deep crimson and dark slate robe wearing a modest golden crown seated rigidly on a carved stone block outside the gates of a distant medieval walled city; holding one engraved golden pentacle tightly against his chest, balancing one atop his crown, and anchoring two firmly beneath his boots."
+  },
+  {
+    "id": 68,
+    "code": "68-five-of-pentacles",
+    "outputFile": "68-five-of-pentacles.webp",
+    "group": "pentacles",
+    "nameZh": "星币五",
+    "topLabel": "V",
+    "bottomTitle": "FIVE OF PENTACLES",
+    "scene": "A poignant snowy twilight street outside a grand gothic sanctuary whose tall arched stained-glass window glows warmly in amber-gold with five gleaming pentacles patterned inside the glass; two weary cloaked travelers wrapped in patched shawls walk side by side through drifting snowflakes past the sheltering light."
+  },
+  {
+    "id": 69,
+    "code": "69-six-of-pentacles",
+    "outputFile": "69-six-of-pentacles.webp",
+    "group": "pentacles",
+    "nameZh": "星币六",
+    "topLabel": "VI",
+    "bottomTitle": "SIX OF PENTACLES",
+    "scene": "A gracious benefactor in a warm crimson velvet coat trimmed with gold standing in a lantern-lit cobblestone square beneath six floating engraved golden pentacles, holding balanced antique brass scales in his left hand while gently placing golden coins from his right hand into the open palms of two humble kneeling figures."
+  },
+  {
+    "id": 70,
+    "code": "70-seven-of-pentacles",
+    "outputFile": "70-seven-of-pentacles.webp",
+    "group": "pentacles",
+    "nameZh": "星币七",
+    "topLabel": "VII",
+    "bottomTitle": "SEVEN OF PENTACLES",
+    "scene": "A patient young gardener in vintage linen and muted olive tunic leaning thoughtfully with both hands and chin resting upon a wooden hoe at twilight, contemplating a lush tangled botanical bush heavy with six gleaming engraved golden pentacles among its foliage and a seventh resting on the mossy ground at his feet."
+  },
+  {
+    "id": 71,
+    "code": "71-eight-of-pentacles",
+    "outputFile": "71-eight-of-pentacles.webp",
+    "group": "pentacles",
+    "nameZh": "星币八",
+    "topLabel": "VIII",
+    "bottomTitle": "EIGHT OF PENTACLES",
+    "scene": "A dedicated craftsman seated intently at a wooden workbench outside a quiet twilight village, carefully engraving a gleaming golden pentacle with a fine mallet and chisel; six finished golden pentacles hang neatly aligned upon a wooden post beside him and one more rests at his feet awaiting polish."
+  },
+  {
+    "id": 72,
+    "code": "72-nine-of-pentacles",
+    "outputFile": "72-nine-of-pentacles.webp",
+    "group": "pentacles",
+    "nameZh": "星币九",
+    "topLabel": "IX",
+    "bottomTitle": "NINE OF PENTACLES",
+    "scene": "An accomplished, serene lady strolling gracefully through a private moonlit vineyard estate overflowing with ripe crimson grapes and roses, wearing a lavish ivory-and-gold brocade gown, resting a hooded falcon gently upon her gloved left hand while nine gleaming engraved golden pentacles nestle among the lush vines around her."
+  },
+  {
+    "id": 73,
+    "code": "73-ten-of-pentacles",
+    "outputFile": "73-ten-of-pentacles.webp",
+    "group": "pentacles",
+    "nameZh": "星币十",
+    "topLabel": "X",
+    "bottomTitle": "TEN OF PENTACLES",
+    "scene": "A prosperous ancestral stone archway and manor courtyard illuminated by warm twilight lanterns where a silver-haired patriarch in an ornate embroidered brocade robe sits affectionately petting two gentle white hounds while a couple and young child converse happily beneath the arch; ten engraved golden pentacles float subtly arranged in the sacred Tree-of-Life geometry across the scene."
+  },
+  {
+    "id": 74,
+    "code": "74-page-of-pentacles",
+    "outputFile": "74-page-of-pentacles.webp",
+    "group": "pentacles",
+    "nameZh": "星币侍从",
+    "topLabel": "PAGE",
+    "bottomTitle": "PAGE OF PENTACLES",
+    "scene": "A studious, earnest youth in an olive-green embroidered tunic and crimson velvet cap standing amidst a lush wildflower meadow with freshly plowed fields and misty twilight hills behind, cradling a single luminous engraved golden pentacle delicately between both uplifted hands with quiet absorption."
+  },
+  {
+    "id": 75,
+    "code": "75-knight-of-pentacles",
+    "outputFile": "75-knight-of-pentacles.webp",
+    "group": "pentacles",
+    "nameZh": "星币骑士",
+    "topLabel": "KNIGHT",
+    "bottomTitle": "KNIGHT OF PENTACLES",
+    "scene": "A dependable, resolute knight in dark bronze-and-gold armor adorned with oak leaves seated calmly atop a sturdy dark Shire horse standing poised beside freshly tilled fields under a starry twilight sky, holding an engraved golden pentacle steadily before him with unwavering focus."
+  },
+  {
+    "id": 76,
+    "code": "76-queen-of-pentacles",
+    "outputFile": "76-queen-of-pentacles.webp",
+    "group": "pentacles",
+    "nameZh": "星币王后",
+    "topLabel": "QUEEN",
+    "bottomTitle": "QUEEN OF PENTACLES",
+    "scene": "A warm, nurturing queen seated gracefully on a stone throne carved with fruit and botanicals beneath an arch of climbing crimson roses and golden foliage, dressed in ivory embroidered silk and a deep crimson mantle, cradling a large ornate golden pentacle gently in her lap while a small white rabbit peeks from the blooming foreground flowers."
+  },
+  {
+    "id": 77,
+    "code": "77-king-of-pentacles",
+    "outputFile": "77-king-of-pentacles.webp",
+    "group": "pentacles",
+    "nameZh": "星币国王",
+    "topLabel": "KING",
+    "bottomTitle": "KING OF PENTACLES",
+    "scene": "A prosperous, grounded king seated comfortably on a carved obsidian throne adorned with golden bull emblems amid abundant grape vines and blooming roses in a castle terrace garden, wearing a sumptuous dark embroidered velvet cloak patterned with golden vines, holding a short gilded scepter in one hand and resting the other confidently upon an engraved golden pentacle on his lap."
+  }
+]

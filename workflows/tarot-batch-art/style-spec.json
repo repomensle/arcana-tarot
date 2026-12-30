@@ -1,0 +1,55 @@
+{
+  "version": "1.1.0",
+  "name": "Art Nouveau Celestial Parchment Tarot",
+  "referenceImage": "reference/ref-03-the-empress.jpg",
+  "referenceImages": [
+    "reference/ref-00-the-fool.jpg",
+    "reference/ref-02-the-high-priestess.jpg",
+    "reference/ref-03-the-empress.jpg"
+  ],
+  "anchorCardCodes": ["00-the-fool", "02-the-high-priestess", "03-the-empress"],
+  "outputSpec": {
+    "aspectRatio": "2:3",
+    "width": 1024,
+    "height": 1536,
+    "format": "webp",
+    "quality": 90,
+    "outputDir": "../../public/cards"
+  },
+  "styleLock": {
+    "medium": "Richly pigmented vintage hand-drawn pen-and-ink and watercolor tarot card illustration on lightly aged warm ivory parchment, inspired by Alphonse Mucha Art Nouveau and classical illuminated bookplate engraving. Fine dark sepia-umber ink linework, intricate cross-hatching in drapery and botanicals, luminous jewel-toned vintage watercolor washes with subtle antique paper grain (richer and fresher than faded sepia, never washed-out or dusty grey).",
+    "palette": {
+      "primaryParchment": "#EDE3D0 (warm clean antique ivory-cream parchment outer margin and bright highlights)",
+      "antiqueGold": "#D4A446 / #F0CF7A (luminous warm burnished gold filigree, stars, moons, crowns, embroidery, lettering)",
+      "midnightSky": "#142038 / #1F3254 (rich deep midnight-sapphire starry twilight sky and cartouche fill, clearly blue-indigo rather than flat grey)",
+      "crimsonAccent": "#9E1F24 / #BA2C32 (rich ruby-crimson velvet drapery, roses, berries with lively depth)",
+      "botanicalGreen": "#29482E / #486B3F (rich botanical emerald-olive foliage and lush flora)",
+      "ivoryBrocade": "#F4EBDA (warm sunlit cream silk and gold-embroidered linen)"
+    },
+    "lightingAndAtmosphere": "Luminous jewel-toned twilight illumination with glowing pale-gold moonlight and warm painterly saturation (~15% richer than dusty muted sepia while preserving refined antique watercolor elegance); crisp atmospheric depth separating detailed foreground flora/props, central subject, and scenic background.",
+    "characterAesthetic": "Poised, ethereal semi-realistic painted classical portraiture with delicate facial features, soft rosy warmth on cheeks and lips, flowing finely inked hair, sumptuous richly dyed antique brocade robes with radiant gold embroidery, and graceful aristocratic hands."
+  },
+  "frameLock": {
+    "cardFront": "STRICT UNIFORM FOUR-SIDED MARGIN & COMPLETE UNCLIPPED FRAME (IMPORTANT CORRECTION OVER REFERENCE): Unlike the reference image where the top arch apex touches the top edge, inset the ENTIRE ornamental Art Nouveau frame slightly inward so there is a clean, continuous, even warm-parchment outer margin (approx. 3% width) along ALL FOUR EDGES — especially clearly visible unbroken warm parchment space ABOVE the highest crown/apex of the top golden arch! NEVER let the arch apex or any border line touch, kiss, or clip against the top, bottom, left, or right edge. Inside the upper corners sit symmetrical four-pointed golden compass stars nestled in botanical filigree; centered below the arch apex against the deep midnight-sapphire starry sky sits the antique gold serif numeral/rank; at the bottom sits a deep midnight-sapphire rounded pill cartouche framed in gold filigree flanked by symmetrical inward-facing golden crescent moons holding the centered uppercase gold serif English card title. Foreground flowers, drapery, or symbolic objects may delicately overlap the lower inner frame line for layered depth while keeping all four outer parchment margins completely clean.",
+    "cardBack": "STRICT UNIFORM FOUR-SIDED MARGIN & 180-DEGREE ROTATIONAL SYMMETRY: Leave a clean, continuous warm-parchment outer margin (approx. 3%) along ALL FOUR EDGES so neither the top nor bottom arch ever touches or clips the canvas edge. Match the richly pigmented vintage watercolor patina, deep midnight-sapphire field (#142038), fine sepia ink linework, and luminous antique burnished gold (#D4A446) Art Nouveau filigree. Strictly 180-degree rotationally symmetric (identical upside down). Double gold hairline frame, mirrored top and bottom celestial arches inside the outer margin, four-pointed golden compass stars in all four corners, twin opposing golden crescent moons, central celestial astrolabe rose compass intertwined with gilded botanical vines and tiny stars. ZERO text, ZERO letters, ZERO numerals."
+  },
+  "negativeRules": [
+    "CRITICAL: No top-edge overflow or clipping — the top arch apex MUST NOT touch or be cut off by the top border of the image; always preserve a clear unbroken parchment strip above the highest arch line on top as well as on left, right, and bottom",
+    "No washed-out, overly dusty, muddy grey, or faded desaturated tones — keep vintage watercolor pigments rich, luminous, and well-saturated",
+    "No modern glossy 3D CGI, digital airbrush shine, plastic skin, neon cyberpunk glow, or harsh pure-black shadows",
+    "No flat minimalist vector art, chibi, or modern anime cel-shading",
+    "No misspelled English title, extra random text, Chinese characters, watermarks, or artist signatures",
+    "No distorted hands, extra fingers, or asymmetrical broken frame geometry",
+    "No modern clothing, modern architecture, or anachronistic props"
+  ],
+  "qaRubric": {
+    "passThreshold": 8,
+    "criteria": [
+      "4-Sided Margin & Unclipped Top Arch (0-2): Clean unbroken warm parchment margin clearly visible on ALL 4 sides including ABOVE the highest point of the top golden arch (zero touching/clipping at top edge); symmetrical twin 4-pointed corner stars and bottom crescent-flanked cartouche intact",
+      "Color Richness & Patina (0-2): Slightly elevated, rich jewel-toned vintage watercolor saturation (deep sapphire-midnight sky, rich ruby-crimson, luminous burnished gold, lively forest emerald-olive) with parchment grain — neither washed-out grey nor neon CGI",
+      "Ink & Brush Consistency (0-2): Fine dark sepia ink linework and painterly watercolor washes seamlessly harmonize with the Empress reference",
+      "Typography & Accuracy (0-2): Exact top numeral/rank and exact uppercase English bottom title with zero typos or garbled glyphs (for card-back: zero text and 180° rotational symmetry)",
+      "Tarot Symbolism & Craft (0-2): Faithful classic Rider-Waite-Smith iconography, clean anatomy/hands, and rich foreground/midground/background depth"
+    ]
+  }
+}

@@ -1,0 +1,7 @@
+node_modules/
+dist/
+.DS_Store
+*.log
+workflows/tarot-batch-art/colab/tarot-drive-pack.zip
+workflows/tarot-batch-art/colab/drive-upload-pack/
+workflows/tarot-batch-art/out/last-run-report.json
