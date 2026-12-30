@@ -5,26 +5,47 @@ export interface DeepSeekConfig {
   apiKey: string;
   model: string;
   baseUrl: string;
+  thinkingEnabled: boolean;
 }
 
 export const DEEPSEEK_CONFIG_STORAGE_KEY = 'arcana_deepseek_config_v1';
 export const DEFAULT_DEEPSEEK_BASE_URL = 'https://api.deepseek.com';
-export const DEFAULT_DEEPSEEK_MODEL = 'deepseek-chat';
+export const DEFAULT_DEEPSEEK_MODEL = 'deepseek-flash';
 
 export const DEEPSEEK_MODEL_PRESETS = [
-  { id: 'deepseek-chat', label: 'DeepSeek-V3 (chat)', hint: '推荐 · 速度极快、中文细腻、费用极低' },
-  { id: 'deepseek-reasoner', label: 'DeepSeek-R1 (reasoner)', hint: '深度推理 · 适合复杂五牌/十牌阵' },
+  {
+    id: 'deepseek-flash',
+    label: 'DeepSeek V4.1 Flash',
+    hint: '推荐 · 最新 deepseek-flash，极速且性价比极高，原生支持思考模式',
+  },
+  {
+    id: 'deepseek-v4-pro',
+    label: 'DeepSeek V4 Pro',
+    hint: '旗舰 · 最新 deepseek-v4-pro，适合五牌阵/凯尔特十字深度推演',
+  },
 ];
+
+const LEGACY_MODEL_MAP: Record<string, string> = {
+  'deepseek-chat': 'deepseek-flash',
+  'deepseek-reasoner': 'deepseek-v4-pro',
+};
 
 const ENV_API_KEY = (import.meta.env.VITE_DEEPSEEK_API_KEY as string | undefined)?.trim() ?? '';
 const ENV_MODEL = (import.meta.env.VITE_DEEPSEEK_MODEL as string | undefined)?.trim() ?? '';
 const ENV_BASE_URL = (import.meta.env.VITE_DEEPSEEK_API_BASE_URL as string | undefined)?.trim() ?? '';
 
+function normalizeModelId(raw: string): string {
+  const trimmed = raw.trim();
+  if (!trimmed) return DEFAULT_DEEPSEEK_MODEL;
+  return LEGACY_MODEL_MAP[trimmed.toLowerCase()] ?? trimmed;
+}
+
 export function loadDeepSeekConfig(): DeepSeekConfig {
   const fallback: DeepSeekConfig = {
     apiKey: ENV_API_KEY,
-    model: ENV_MODEL || DEFAULT_DEEPSEEK_MODEL,
+    model: normalizeModelId(ENV_MODEL || DEFAULT_DEEPSEEK_MODEL),
     baseUrl: (ENV_BASE_URL || DEFAULT_DEEPSEEK_BASE_URL).replace(/\/+$/, ''),
+    thinkingEnabled: true,
   };
 
   try {
@@ -33,11 +54,15 @@ export function loadDeepSeekConfig(): DeepSeekConfig {
     const parsed = JSON.parse(raw) as Partial<DeepSeekConfig>;
     return {
       apiKey: typeof parsed.apiKey === 'string' && parsed.apiKey.trim() ? parsed.apiKey.trim() : fallback.apiKey,
-      model: typeof parsed.model === 'string' && parsed.model.trim() ? parsed.model.trim() : fallback.model,
+      model:
+        typeof parsed.model === 'string' && parsed.model.trim()
+          ? normalizeModelId(parsed.model)
+          : fallback.model,
       baseUrl:
         typeof parsed.baseUrl === 'string' && parsed.baseUrl.trim()
           ? parsed.baseUrl.trim().replace(/\/+$/, '')
           : fallback.baseUrl,
+      thinkingEnabled: typeof parsed.thinkingEnabled === 'boolean' ? parsed.thinkingEnabled : true,
     };
   } catch {
     return fallback;
@@ -47,8 +72,9 @@ export function loadDeepSeekConfig(): DeepSeekConfig {
 export function saveDeepSeekConfig(config: DeepSeekConfig): DeepSeekConfig {
   const normalized: DeepSeekConfig = {
     apiKey: config.apiKey.trim(),
-    model: config.model.trim() || DEFAULT_DEEPSEEK_MODEL,
+    model: normalizeModelId(config.model),
     baseUrl: (config.baseUrl.trim() || DEFAULT_DEEPSEEK_BASE_URL).replace(/\/+$/, ''),
+    thinkingEnabled: config.thinkingEnabled,
   };
   try {
     localStorage.setItem(DEEPSEEK_CONFIG_STORAGE_KEY, JSON.stringify(normalized));
@@ -115,7 +141,7 @@ function formatDeepSeekError(status: number, bodyText: string): string {
     return 'DeepSeek 账户余额不足（HTTP 402），请前往 platform.deepseek.com 充值后再试。';
   }
   if (status === 404) {
-    return '未找到接口或模型（HTTP 404）：请确认模型名称（如 deepseek-chat / deepseek-reasoner）与 Base URL 是否正确。';
+    return '未找到接口或模型（HTTP 404）：请确认模型名称为最新 V4 标识（deepseek-flash 或 deepseek-v4-pro）及 Base URL 是否正确。';
   }
   if (status === 429) {
     return '请求触发频率或并发限制（HTTP 429），请稍等几秒后重试。';
@@ -153,19 +179,23 @@ export async function streamDeepSeekTarotReading({
   }
 
   const userPrompt = buildAIPrompt(question, spread, drawnCards, cardMap);
-  const isReasoner = config.model.toLowerCase().includes('reasoner');
+  const modelId = normalizeModelId(config.model);
+  const isOfficialDeepSeek = config.baseUrl.includes('deepseek.com');
 
   const requestBody: Record<string, unknown> = {
-    model: config.model || DEFAULT_DEEPSEEK_MODEL,
+    model: modelId,
     stream: true,
     messages: [
       { role: 'system', content: TAROT_SYSTEM_INSTRUCTION },
       { role: 'user', content: userPrompt },
     ],
-    max_tokens: isReasoner ? 4096 : 2048,
+    max_tokens: config.thinkingEnabled ? 4096 : 2048,
   };
 
-  if (!isReasoner) {
+  if (isOfficialDeepSeek) {
+    requestBody.thinking = { type: config.thinkingEnabled ? 'enabled' : 'disabled' };
+  }
+  if (!config.thinkingEnabled) {
     requestBody.temperature = 0.8;
   }
 
@@ -192,7 +222,6 @@ export async function streamDeepSeekTarotReading({
   }
 
   const contentType = response.headers.get('content-type') ?? '';
-  // Graceful fallback if a custom proxy returns standard JSON
   if (!response.body || !contentType.includes('text/event-stream')) {
     const json = (await response.json()) as {
       choices?: Array<{ message?: { content?: string; reasoning_content?: string } }>;
@@ -257,16 +286,22 @@ export async function testDeepSeekConnection(
     return { ok: false, message: '请先填写 DeepSeek API Key 或自定义代理地址。' };
   }
 
+  const modelId = normalizeModelId(config.model);
+  const body: Record<string, unknown> = {
+    model: modelId,
+    stream: false,
+    messages: [{ role: 'user', content: '请仅回复：连接成功' }],
+    max_tokens: 24,
+  };
+  if (config.baseUrl.includes('deepseek.com')) {
+    body.thinking = { type: 'disabled' };
+  }
+
   try {
     const res = await fetch(buildChatCompletionsEndpoint(config), {
       method: 'POST',
       headers: buildHeaders(config),
-      body: JSON.stringify({
-        model: config.model || DEFAULT_DEEPSEEK_MODEL,
-        stream: false,
-        messages: [{ role: 'user', content: '请仅回复：连接成功' }],
-        max_tokens: 24,
-      }),
+      body: JSON.stringify(body),
     });
 
     if (!res.ok) {
@@ -280,7 +315,7 @@ export async function testDeepSeekConnection(
     const reply = (data.choices?.[0]?.message?.content ?? '').trim();
     return {
       ok: true,
-      message: reply ? `连接成功（${config.model}）：${reply.slice(0, 40)}` : `连接成功（${config.model}）`,
+      message: reply ? `连接成功（${modelId}）：${reply.slice(0, 40)}` : `连接成功（${modelId}）`,
     };
   } catch {
     return {

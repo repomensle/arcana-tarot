@@ -26,6 +26,7 @@ export const DeepSeekSettingsModal: React.FC<DeepSeekSettingsModalProps> = ({
   const [apiKey, setApiKey] = useState('');
   const [model, setModel] = useState(DEFAULT_DEEPSEEK_MODEL);
   const [baseUrl, setBaseUrl] = useState(DEFAULT_DEEPSEEK_BASE_URL);
+  const [thinkingEnabled, setThinkingEnabled] = useState(true);
   const [showKey, setShowKey] = useState(false);
   const [testing, setTesting] = useState(false);
   const [testResult, setTestResult] = useState<{ ok: boolean; message: string } | null>(null);
@@ -37,6 +38,7 @@ export const DeepSeekSettingsModal: React.FC<DeepSeekSettingsModalProps> = ({
     setApiKey(cfg.apiKey);
     setModel(cfg.model);
     setBaseUrl(cfg.baseUrl);
+    setThinkingEnabled(cfg.thinkingEnabled);
     setTestResult(null);
     setSavedFeedback(false);
   }, [open]);
@@ -45,6 +47,7 @@ export const DeepSeekSettingsModal: React.FC<DeepSeekSettingsModalProps> = ({
     apiKey: apiKey.trim(),
     model: model.trim() || DEFAULT_DEEPSEEK_MODEL,
     baseUrl: (baseUrl.trim() || DEFAULT_DEEPSEEK_BASE_URL).replace(/\/+$/, ''),
+    thinkingEnabled,
   };
 
   const handleSave = () => {
@@ -63,6 +66,7 @@ export const DeepSeekSettingsModal: React.FC<DeepSeekSettingsModalProps> = ({
     setApiKey(fresh.apiKey);
     setModel(fresh.model);
     setBaseUrl(fresh.baseUrl);
+    setThinkingEnabled(fresh.thinkingEnabled);
     setTestResult(null);
     onConfigSaved(fresh);
   };
@@ -173,10 +177,28 @@ export const DeepSeekSettingsModal: React.FC<DeepSeekSettingsModalProps> = ({
                   type="text"
                   value={model}
                   onChange={(e) => setModel(e.target.value)}
-                  placeholder="deepseek-chat"
+                  placeholder="deepseek-flash"
                   className="w-full rounded-xl border border-[#c8a96e]/24 bg-[#101521]/85 px-3.5 py-2 text-xs text-[#f0ebe1] placeholder-[#6e7585] outline-none transition-colors focus:border-[#c8a96e]/60"
                 />
               </div>
+
+              {/* V4 Native Thinking Mode toggle */}
+              <label className="flex cursor-pointer items-center justify-between gap-3 rounded-xl border border-[#c8a96e]/18 bg-[#101521]/70 px-3.5 py-2.5">
+                <div>
+                  <div className="text-xs font-medium text-[#e5ded0]">
+                    开启 V4 深度思考模式（Thinking）
+                  </div>
+                  <div className="mt-0.5 text-[11px] text-[#8d95a6]">
+                    开启后先进行深度牌阵关联推演再输出正文；关闭可进一步加快首字响应
+                  </div>
+                </div>
+                <input
+                  type="checkbox"
+                  checked={thinkingEnabled}
+                  onChange={(e) => setThinkingEnabled(e.target.checked)}
+                  className="h-4 w-4 shrink-0 accent-[#c8a96e]"
+                />
+              </label>
 
               {/* Base URL / OpenAI-compatible Proxy */}
               <div>

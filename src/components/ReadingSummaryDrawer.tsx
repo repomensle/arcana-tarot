@@ -563,8 +563,8 @@ export const ReadingSummaryDrawer: React.FC<ReadingSummaryDrawerProps> = ({
                       </div>
                       <p className="mt-0.5 text-[11px] text-[#8d95a6]">
                         {deepSeekReady
-                          ? '支持 V3 极速流式与 R1 深度推理'
-                          : '支持 DeepSeek 官方直连或任意 OpenAI 兼容中转'}
+                          ? `DeepSeek V4 · ${deepSeekConfig.thinkingEnabled ? '已开启深度思考' : '极速直出模式'}`
+                          : '支持 DeepSeek V4 官方直连或任意 OpenAI 兼容中转'}
                       </p>
                     </div>
 
@@ -630,8 +630,8 @@ export const ReadingSummaryDrawer: React.FC<ReadingSummaryDrawerProps> = ({
                           <Brain className="h-3.5 w-3.5 text-[#c8a96e]" />
                           <span>
                             {isStreaming && !aiReading
-                              ? 'DeepSeek-R1 正在深度推演牌阵关联…'
-                              : '查看 DeepSeek 推理思考过程'}
+                              ? 'DeepSeek V4 正在深度推演牌阵关联…'
+                              : '查看 DeepSeek V4 推理思考过程'}
                           </span>
                         </span>
                         {showReasoning ? (
@@ -693,8 +693,8 @@ export const ReadingSummaryDrawer: React.FC<ReadingSummaryDrawerProps> = ({
                       </h4>
                       <p className="mx-auto mt-1.5 max-w-sm text-xs leading-relaxed text-[#9aa0ad]">
                         {deepSeekReady
-                          ? '系统会自动把你的占卜问题、牌阵位置、正逆位牌义和元素关联发给 DeepSeek，流式输出完整解读并自动存入本地历史。'
-                          : '填入 DeepSeek API Key 即可国内直连流式调用 DeepSeek-V3 / R1 深度解牌（单次解读成本低至几厘钱）；也支持下方一键复制提示词手动使用。'}
+                          ? '系统会自动把你的占卜问题、牌阵位置、正逆位牌义和元素关联发给 DeepSeek V4，流式输出完整解读并自动存入本地历史。'
+                          : '填入 DeepSeek API Key 即可国内直连调用最新 DeepSeek V4（deepseek-flash / deepseek-v4-pro）流式解牌；也支持下方一键复制提示词手动使用。'}
                       </p>
                     </div>
                   )}
