@@ -16,13 +16,16 @@ import { TAROT_CARD_MAP, TAROT_DECK } from './data/tarotDeck';
 import { buildAIPrompt, SPREAD_MAP, SPREADS } from './data/spreads';
 import { cutDeckArray, shuffleArray } from './utils/physics';
 import { soundEngine } from './utils/soundEngine';
+import { preloadCardArtworkById, warmAllAvailableArtworks } from './utils/imagePreloader';
+import { isGeminiConfigured, loadGeminiConfig, type GeminiConfig } from './services/geminiTarotService';
 import { ShuffleDeckStage } from './components/ShuffleDeckStage';
 import { SpreadBoard } from './components/SpreadBoard';
 import { ArcFanDrawer } from './components/ArcFanDrawer';
 import { CardDetailModal } from './components/CardDetailModal';
-import { ReadingSummaryDrawer } from './components/ReadingSummaryDrawer';
+import { ReadingSummaryDrawer, type ReadingDrawerTab } from './components/ReadingSummaryDrawer';
 import { HistoryDrawer } from './components/HistoryDrawer';
 import { DeckInspectorModal } from './components/DeckInspectorModal';
+import { GeminiSettingsModal } from './components/GeminiSettingsModal';
 import type { DeckMode, DrawnCard, ReadingRecord, SpreadId, TableStage } from './types/tarot';
 
 const HISTORY_STORAGE_KEY = 'arcana_tarot_history_v1';
@@ -59,8 +62,13 @@ export const App: React.FC = () => {
   // Overlays & modals
   const [inspectSlotIndex, setInspectSlotIndex] = useState<number | null>(null);
   const [summaryOpen, setSummaryOpen] = useState<boolean>(false);
+  const [summaryTab, setSummaryTab] = useState<ReadingDrawerTab>('synthesis');
   const [historyOpen, setHistoryOpen] = useState<boolean>(false);
   const [deckInspectorOpen, setDeckInspectorOpen] = useState<boolean>(false);
+  const [geminiSettingsOpen, setGeminiSettingsOpen] = useState<boolean>(false);
+  const [geminiConfig, setGeminiConfig] = useState<GeminiConfig>(() => loadGeminiConfig());
+  const [aiReading, setAiReading] = useState<string>('');
+  const [aiModelUsed, setAiModelUsed] = useState<string>('');
   const [quickCopied, setQuickCopied] = useState<boolean>(false);
 
   const [history, setHistory] = useState<ReadingRecord[]>(() => loadHistory());
@@ -69,6 +77,11 @@ export const App: React.FC = () => {
   const revealTimersRef = useRef<number[]>([]);
 
   const spread = SPREAD_MAP[spreadId];
+  const geminiReady = isGeminiConfigured(geminiConfig);
+
+  useEffect(() => {
+    warmAllAvailableArtworks();
+  }, []);
 
   useEffect(() => {
     soundEngine.setEnabled(soundEnabled);
@@ -103,6 +116,8 @@ export const App: React.FC = () => {
       setPullIntensity(0);
       setInspectSlotIndex(null);
       setSummaryOpen(false);
+      setAiReading('');
+      setAiModelUsed('');
       setStage('shuffle');
       if (!keepQuestion) setQuestion('');
       sessionIdRef.current = crypto.randomUUID?.() ?? `${Date.now()}-${Math.random()}`;
@@ -141,9 +156,23 @@ export const App: React.FC = () => {
       deckMode,
       allowReversed,
       drawnCards,
+      aiReading: aiReading || undefined,
+      aiModel: aiModelUsed || undefined,
     };
     setHistory((prev) => [record, ...prev.filter((r) => r.id !== sid)].slice(0, 30));
-  }, [allRevealed, drawnCards, question, spreadId, deckMode, allowReversed]);
+  }, [allRevealed, drawnCards, question, spreadId, deckMode, allowReversed, aiReading, aiModelUsed]);
+
+  // Keep saved history record synced when AI reading or edited question updates
+  const handleAiReadingChange = useCallback((text: string, model: string) => {
+    setAiReading(text);
+    setAiModelUsed(model);
+    const sid = sessionIdRef.current;
+    if (savedSessionIdsRef.current.has(sid) && text.trim()) {
+      setHistory((prev) =>
+        prev.map((r) => (r.id === sid ? { ...r, aiReading: text, aiModel: model } : r)),
+      );
+    }
+  }, []);
 
   const handleShuffleDeck = useCallback(() => {
     setDeckIds((prev) => shuffleArray(prev));
@@ -156,6 +185,8 @@ export const App: React.FC = () => {
   const handleDrawCard = useCallback(
     (cardId: number) => {
       if (nextSlotIndex < 0) return;
+      // Immediately start high-priority decode while card is still face-down
+      preloadCardArtworkById(cardId, true);
       const isReversed = allowReversed ? Math.random() < 0.34 : false;
       const newDrawn: DrawnCard = {
         slotIndex: nextSlotIndex,
@@ -240,6 +271,8 @@ export const App: React.FC = () => {
     setAllowReversed(record.allowReversed);
     setQuestion(record.question);
     setDrawnCards(record.drawnCards.map((d) => ({ ...d, isRevealed: true })));
+    setAiReading(record.aiReading ?? '');
+    setAiModelUsed(record.aiModel ?? '');
     setDeckIds(buildInitialDeckIds(record.deckMode));
     setInspectSlotIndex(null);
     setStage('reading');
@@ -350,6 +383,22 @@ export const App: React.FC = () => {
           >
             <History className="h-3.5 w-3.5 text-[#c8a96e]" />
             <span className="hidden md:inline">记录</span>
+          </button>
+
+          {/* Gemini API Settings Button */}
+          <button
+            type="button"
+            onClick={() => setGeminiSettingsOpen(true)}
+            title={geminiReady ? `Gemini AI 已就绪 (${geminiConfig.model})` : '配置 Gemini API 接口'}
+            className="glass-bar inline-flex h-8 cursor-pointer items-center gap-1.5 rounded-full px-2.5 text-xs text-[#d7cfc1] transition-colors hover:border-[#c8a96e]/45 hover:text-[#f0ebe1]"
+          >
+            <span
+              className={`h-1.5 w-1.5 rounded-full ${
+                geminiReady ? 'bg-emerald-400' : 'bg-[#7f8696]'
+              }`}
+            />
+            <Sparkles className="h-3.5 w-3.5 text-[#c8a96e]" />
+            <span className="hidden md:inline">Gemini</span>
           </button>
 
           {/* Deck Inspector Button */}
@@ -515,11 +564,26 @@ export const App: React.FC = () => {
                   <>
                     <button
                       type="button"
-                      onClick={() => setSummaryOpen(true)}
+                      onClick={() => {
+                        setSummaryTab('synthesis');
+                        setSummaryOpen(true);
+                      }}
                       className="inline-flex cursor-pointer items-center gap-2 rounded-full bg-[#c8a96e] px-6 py-2.5 text-sm font-semibold text-[#0b0e14] shadow-[0_8px_24px_rgba(200,169,110,0.28)] transition-transform hover:bg-[#d8bc85] active:scale-[0.97]"
                     >
                       <BookOpen className="h-4 w-4" />
-                      <span>本局总览与牌义</span>
+                      <span>深度牌阵解读</span>
+                    </button>
+
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setSummaryTab('gemini');
+                        setSummaryOpen(true);
+                      }}
+                      className="glass-bar inline-flex cursor-pointer items-center gap-1.5 rounded-full px-4 py-2.5 text-sm text-[#e5cc9b] transition-colors hover:border-[#c8a96e]/55 hover:bg-[#c8a96e]/12 active:scale-[0.97]"
+                    >
+                      <Sparkles className="h-4 w-4 text-[#c8a96e]" />
+                      <span>Gemini AI 解牌</span>
                     </button>
 
                     <button
@@ -532,7 +596,7 @@ export const App: React.FC = () => {
                       ) : (
                         <Copy className="h-4 w-4 text-[#c8a96e]" />
                       )}
-                      <span>{quickCopied ? '已复制 AI 提示词' : '复制 AI 解读'}</span>
+                      <span>{quickCopied ? '已复制提示词' : '复制提示词'}</span>
                     </button>
                   </>
                 )}
@@ -566,11 +630,24 @@ export const App: React.FC = () => {
 
       <ReadingSummaryDrawer
         open={summaryOpen}
+        initialTab={summaryTab}
         question={question}
+        onQuestionChange={setQuestion}
         spread={spread}
         drawnCards={drawnCards}
+        geminiConfig={geminiConfig}
+        aiReading={aiReading}
+        aiModelUsed={aiModelUsed}
+        onAiReadingChange={handleAiReadingChange}
+        onOpenGeminiSettings={() => setGeminiSettingsOpen(true)}
         onClose={() => setSummaryOpen(false)}
         onInspectCard={(slotIdx) => setInspectSlotIndex(slotIdx)}
+      />
+
+      <GeminiSettingsModal
+        open={geminiSettingsOpen}
+        onClose={() => setGeminiSettingsOpen(false)}
+        onConfigSaved={setGeminiConfig}
       />
 
       <HistoryDrawer

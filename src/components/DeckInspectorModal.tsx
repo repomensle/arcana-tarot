@@ -90,7 +90,7 @@ export const DeckInspectorModal: React.FC<DeckInspectorModalProps> = ({
                   78 张牌库与批量换图核对
                 </h2>
                 <p className="mt-0.5 text-xs text-[#9aa0ad] tabular-nums">
-                  比例 2:3 (1024×1536) · 资源目录 <code className="text-[#e5cc9b]">public/cards/</code> · 已加载牌面{' '}
+                  比例 2:3 (WebP 高清轻量化) · 资源目录 <code className="text-[#e5cc9b]">public/cards/</code> · 已加载牌面{' '}
                   <strong className="text-[#f0ebe1]">{loadedCount} / 78</strong> · 牌背：
                   <strong className="text-[#f0ebe1]">{hasCustomBack ? '已替换' : '矢量占位'}</strong>
                 </p>
@@ -188,6 +188,7 @@ export const DeckInspectorModal: React.FC<DeckInspectorModalProps> = ({
                         isReversed={previewReversed}
                         showArtworkOverlay={showArtworkOverlay}
                         size="sm"
+                        lazy
                       />
                       <div className="px-0.5">
                         <div className="flex items-center justify-between gap-1 text-xs">

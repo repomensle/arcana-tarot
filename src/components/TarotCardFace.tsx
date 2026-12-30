@@ -1,7 +1,8 @@
-import React, { useRef, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { motion } from 'framer-motion';
 import { AVAILABLE_ARTWORKS } from 'virtual:tarot-artworks';
 import { SUIT_META } from '../data/tarotDeck';
+import { isImageReady, markImageReady, preloadImage } from '../utils/imagePreloader';
 import type { TarotCard } from '../types/tarot';
 
 export function resolveCardArtworkUrl(card: TarotCard): string | null {
@@ -149,6 +150,7 @@ interface CardFrontProps {
   showArtworkOverlay?: boolean;
   size?: 'xs' | 'sm' | 'md' | 'lg';
   shadowMode?: CardShadowMode;
+  lazy?: boolean;
   className?: string;
 }
 
@@ -158,11 +160,17 @@ export const TarotCardFront: React.FC<CardFrontProps> = ({
   showArtworkOverlay = true,
   size = 'md',
   shadowMode = 'default',
+  lazy = false,
   className = '',
 }) => {
   const artworkUrl = resolveCardArtworkUrl(card);
   const suitMeta = SUIT_META[card.suit];
   const keywords = isReversed ? card.keywordsReversed : card.keywordsUpright;
+  const [imgLoaded, setImgLoaded] = useState<boolean>(() => isImageReady(artworkUrl));
+
+  useEffect(() => {
+    setImgLoaded(isImageReady(artworkUrl));
+  }, [artworkUrl]);
 
   const isTiny = size === 'xs';
   const isSmall = size === 'sm';
@@ -178,12 +186,32 @@ export const TarotCardFront: React.FC<CardFrontProps> = ({
         style={{ transform: isReversed ? 'rotate(180deg)' : 'none' }}
       >
         {artworkUrl ? (
-          <img
-            src={artworkUrl}
-            alt={`${card.nameZh} (${card.nameEn})`}
-            draggable={false}
-            className="h-full w-full object-cover"
-          />
+          <>
+            {!imgLoaded && (
+              <div className="absolute inset-0 flex flex-col items-center justify-center bg-[radial-gradient(circle_at_50%_38%,#1d2538_0%,#121724_70%,#0d111a_100%)] p-3 text-center">
+                <div className="h-8 w-8 animate-pulse rounded-full border border-[#c8a96e]/45 bg-[#c8a96e]/10" />
+                {!isTiny && (
+                  <span className="mt-2 font-serif-display text-xs text-[#c8a96e]/70">
+                    {card.nameZh}
+                  </span>
+                )}
+              </div>
+            )}
+            <img
+              src={artworkUrl}
+              alt={`${card.nameZh} (${card.nameEn})`}
+              draggable={false}
+              loading={lazy ? 'lazy' : 'eager'}
+              decoding="async"
+              onLoad={() => {
+                markImageReady(artworkUrl);
+                setImgLoaded(true);
+              }}
+              className={`h-full w-full object-cover transition-opacity duration-200 ${
+                imgLoaded ? 'opacity-100' : 'opacity-0'
+              }`}
+            />
+          </>
         ) : (
           <div
             className="relative flex h-full w-full flex-col justify-between p-[7%]"
@@ -334,6 +362,14 @@ export const TarotCard3D: React.FC<TarotCard3DProps> = ({
 }) => {
   const containerRef = useRef<HTMLDivElement>(null);
   const [tilt, setTilt] = useState({ rx: 0, ry: 0 });
+
+  // Eagerly decode this card's artwork as soon as it lands on the table (even face-down)
+  useEffect(() => {
+    const url = resolveCardArtworkUrl(card);
+    if (url) {
+      void preloadImage(url, true);
+    }
+  }, [card]);
 
   const handlePointerMove = (e: React.PointerEvent<HTMLDivElement>) => {
     if (!interactiveTilt || !containerRef.current) return;

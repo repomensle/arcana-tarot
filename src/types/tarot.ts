@@ -70,4 +70,6 @@ export interface ReadingRecord {
   deckMode: DeckMode;
   allowReversed: boolean;
   drawnCards: DrawnCard[];
+  aiReading?: string;
+  aiModel?: string;
 }

@@ -10,10 +10,10 @@
   "anchorCardCodes": ["00-the-fool", "02-the-high-priestess", "03-the-empress"],
   "outputSpec": {
     "aspectRatio": "2:3",
-    "width": 1024,
-    "height": 1536,
+    "width": 640,
+    "height": 960,
     "format": "webp",
-    "quality": 90,
+    "quality": 78,
     "outputDir": "../../public/cards"
   },
   "styleLock": {
