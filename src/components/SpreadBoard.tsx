@@ -44,16 +44,16 @@ export const SpreadBoard: React.FC<SpreadBoardProps> = ({
           ? 'md'
           : 'lg';
 
-  // Container-query card width guarantees zero vertical or horizontal overlap across desktop & mobile (2:3 card ratio)
+  // Container-query card width guarantees zero vertical/horizontal overlap across desktop & mobile (2:3 ratio)
   const cardWidthStyle = isCeltic
-    ? 'clamp(48px, min(13.5cqw, 13cqh), 124px)'
+    ? 'clamp(44px, min(13cqw, 12cqh), 116px)'
     : isFive
-      ? 'clamp(68px, min(23cqw, 18cqh), 174px)'
+      ? 'clamp(62px, min(22.5cqw, 16.8cqh), 162px)'
       : isThree
-        ? 'clamp(96px, min(27cqw, 50cqh), 268px)'
+        ? 'clamp(90px, min(26.5cqw, 45cqh), 248px)'
         : compact
-          ? 'clamp(118px, min(48cqw, 52cqh), 248px)'
-          : 'clamp(150px, min(58cqw, 52cqh), 320px)';
+          ? 'clamp(112px, min(46cqw, 46cqh), 220px)'
+          : 'clamp(148px, min(56cqw, 48cqh), 296px)';
 
   return (
     <div className="relative flex h-full w-full items-center justify-center px-3 py-2 sm:px-6">
@@ -105,18 +105,18 @@ export const SpreadBoard: React.FC<SpreadBoardProps> = ({
                     onClick={() => onCardClick(drawn)}
                   />
 
-                  {/* Slot caption below card (kept unobtrusive for rotated crossing card) */}
+                  {/* Slot caption anchored absolutely below card so empty/unrevealed/revealed cards stay perfectly aligned with zero jump on flip */}
                   {baseRotate === 0 && (
-                    <div className="pointer-events-none mt-1.5 flex flex-col items-center text-center">
+                    <div className="pointer-events-none absolute top-full left-1/2 mt-1.5 flex w-[max(100%,116px)] -translate-x-1/2 flex-col items-center text-center sm:mt-2">
                       <span
-                        className={`leading-tight text-[#b9b2a4] ${
+                        className={`whitespace-nowrap leading-tight text-[#b9b2a4] ${
                           isCeltic ? 'text-[10px]' : 'text-[11px] sm:text-xs'
                         }`}
                       >
                         {isCeltic ? slot.shortLabel : slot.label}
                       </span>
                       {drawn.isRevealed && !isCeltic && (
-                        <span className="mt-0.5 font-serif-display text-xs font-medium text-[#f0ebe1] sm:text-sm">
+                        <span className="mt-0.5 whitespace-nowrap font-serif-display text-xs font-medium text-[#f0ebe1] sm:text-sm">
                           {card.nameZh}
                           {drawn.isReversed ? ' · 逆' : ''}
                         </span>

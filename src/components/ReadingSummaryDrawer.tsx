@@ -2,7 +2,10 @@ import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
 import {
   BookOpen,
+  Brain,
   Check,
+  ChevronDown,
+  ChevronUp,
   Compass,
   Copy,
   Eye,
@@ -18,13 +21,13 @@ import { SUIT_META, TAROT_CARD_MAP } from '../data/tarotDeck';
 import { buildAIPrompt } from '../data/spreads';
 import { generateLocalDetailedReading } from '../utils/tarotInterpreter';
 import {
-  isGeminiConfigured,
-  streamGeminiTarotReading,
-  type GeminiConfig,
-} from '../services/geminiTarotService';
+  isDeepSeekConfigured,
+  streamDeepSeekTarotReading,
+  type DeepSeekConfig,
+} from '../services/deepseekTarotService';
 import type { DrawnCard, SpreadConfig } from '../types/tarot';
 
-export type ReadingDrawerTab = 'synthesis' | 'gemini' | 'cards';
+export type ReadingDrawerTab = 'synthesis' | 'deepseek' | 'cards';
 
 interface ReadingSummaryDrawerProps {
   open: boolean;
@@ -33,11 +36,11 @@ interface ReadingSummaryDrawerProps {
   onQuestionChange: (val: string) => void;
   spread: SpreadConfig;
   drawnCards: DrawnCard[];
-  geminiConfig: GeminiConfig;
+  deepSeekConfig: DeepSeekConfig;
   aiReading: string;
   aiModelUsed: string;
   onAiReadingChange: (text: string, model: string) => void;
-  onOpenGeminiSettings: () => void;
+  onOpenDeepSeekSettings: () => void;
   onClose: () => void;
   onInspectCard: (slotIndex: number) => void;
 }
@@ -181,11 +184,11 @@ export const ReadingSummaryDrawer: React.FC<ReadingSummaryDrawerProps> = ({
   onQuestionChange,
   spread,
   drawnCards,
-  geminiConfig,
+  deepSeekConfig,
   aiReading,
   aiModelUsed,
   onAiReadingChange,
-  onOpenGeminiSettings,
+  onOpenDeepSeekSettings,
   onClose,
   onInspectCard,
 }) => {
@@ -196,6 +199,8 @@ export const ReadingSummaryDrawer: React.FC<ReadingSummaryDrawerProps> = ({
 
   const [isStreaming, setIsStreaming] = useState(false);
   const [streamError, setStreamError] = useState<string | null>(null);
+  const [reasoningText, setReasoningText] = useState<string>('');
+  const [showReasoning, setShowReasoning] = useState<boolean>(false);
   const abortRef = useRef<AbortController | null>(null);
 
   useEffect(() => {
@@ -228,7 +233,7 @@ export const ReadingSummaryDrawer: React.FC<ReadingSummaryDrawerProps> = ({
     [question, spread, sorted],
   );
 
-  const geminiReady = isGeminiConfigured(geminiConfig);
+  const deepSeekReady = isDeepSeekConfigured(deepSeekConfig);
 
   const copyText = async (text: string, onDone: () => void) => {
     try {
@@ -259,9 +264,9 @@ export const ReadingSummaryDrawer: React.FC<ReadingSummaryDrawerProps> = ({
     });
   };
 
-  const handleRunGemini = async () => {
-    if (!geminiReady) {
-      onOpenGeminiSettings();
+  const handleRunDeepSeek = async () => {
+    if (!deepSeekReady) {
+      onOpenDeepSeekSettings();
       return;
     }
     abortRef.current?.abort();
@@ -269,29 +274,34 @@ export const ReadingSummaryDrawer: React.FC<ReadingSummaryDrawerProps> = ({
     abortRef.current = controller;
 
     setStreamError(null);
+    setReasoningText('');
+    setShowReasoning(false);
     setIsStreaming(true);
-    onAiReadingChange('', geminiConfig.model);
+    onAiReadingChange('', deepSeekConfig.model);
 
     try {
-      const finalText = await streamGeminiTarotReading({
+      const result = await streamDeepSeekTarotReading({
         question,
         spread,
         drawnCards: sorted,
         cardMap: TAROT_CARD_MAP,
-        config: geminiConfig,
+        config: deepSeekConfig,
         signal: controller.signal,
+        onReasoningChunk: (_delta, fullReasoning) => {
+          setReasoningText(fullReasoning);
+        },
         onChunk: (_delta, full) => {
-          onAiReadingChange(full, geminiConfig.model);
+          onAiReadingChange(full, deepSeekConfig.model);
         },
       });
-      if (!finalText.trim()) {
-        setStreamError('Gemini 返回内容为空，请重试或切换其他模型。');
+      if (!result.content.trim()) {
+        setStreamError('DeepSeek 返回内容为空，请重试或切换模型。');
       }
     } catch (err) {
       if (err instanceof DOMException && err.name === 'AbortError') {
-        // User stopped stream manually
+        // User cancelled manually
       } else {
-        setStreamError(err instanceof Error ? err.message : '调用 Gemini 接口失败，请稍后重试。');
+        setStreamError(err instanceof Error ? err.message : '调用 DeepSeek 接口失败，请稍后重试。');
       }
     } finally {
       setIsStreaming(false);
@@ -301,7 +311,7 @@ export const ReadingSummaryDrawer: React.FC<ReadingSummaryDrawerProps> = ({
     }
   };
 
-  const handleStopGemini = () => {
+  const handleStopDeepSeek = () => {
     abortRef.current?.abort();
     abortRef.current = null;
     setIsStreaming(false);
@@ -327,8 +337,8 @@ export const ReadingSummaryDrawer: React.FC<ReadingSummaryDrawerProps> = ({
             onClick={(e) => e.stopPropagation()}
             className="glass-panel flex h-full w-full max-w-xl flex-col border-l border-[#c8a96e]/20 shadow-[-20px_0_60px_rgba(0,0,0,0.6)]"
           >
-            {/* Header */}
-            <div className="flex items-center justify-between border-b border-[#c8a96e]/16 px-5 py-4">
+            {/* Header with iOS safe-area top support */}
+            <div className="flex items-center justify-between border-b border-[#c8a96e]/16 px-5 pt-[max(1rem,env(safe-area-inset-top))] pb-3.5">
               <div>
                 <h2 className="font-serif-display text-xl font-semibold text-[#f3eee4]">
                   牌阵深度解读
@@ -340,17 +350,17 @@ export const ReadingSummaryDrawer: React.FC<ReadingSummaryDrawerProps> = ({
               <div className="flex items-center gap-1.5">
                 <button
                   type="button"
-                  onClick={onOpenGeminiSettings}
-                  title="配置 Gemini API 接口"
+                  onClick={onOpenDeepSeekSettings}
+                  title="配置 DeepSeek API 接口"
                   className="inline-flex cursor-pointer items-center gap-1.5 rounded-full border border-[#c8a96e]/24 bg-[#141a28]/80 px-3 py-1.5 text-xs text-[#d7cfc1] transition-colors hover:border-[#c8a96e]/55 hover:text-[#f0ebe1]"
                 >
                   <span
                     className={`h-1.5 w-1.5 rounded-full ${
-                      geminiReady ? 'bg-emerald-400' : 'bg-[#7f8696]'
+                      deepSeekReady ? 'bg-emerald-400' : 'bg-[#7f8696]'
                     }`}
                   />
                   <Settings2 className="h-3.5 w-3.5 text-[#c8a96e]" />
-                  <span>Gemini 配置</span>
+                  <span>DeepSeek 配置</span>
                 </button>
                 <button
                   type="button"
@@ -392,15 +402,15 @@ export const ReadingSummaryDrawer: React.FC<ReadingSummaryDrawerProps> = ({
                 </button>
                 <button
                   type="button"
-                  onClick={() => setActiveTab('gemini')}
+                  onClick={() => setActiveTab('deepseek')}
                   className={`inline-flex cursor-pointer items-center justify-center gap-1.5 rounded-full py-1.5 text-xs transition-colors ${
-                    activeTab === 'gemini'
+                    activeTab === 'deepseek'
                       ? 'bg-[#c8a96e] font-semibold text-[#0b0e14]'
                       : 'text-[#a8afbe] hover:text-[#f0ebe1]'
                   }`}
                 >
                   <Sparkles className="h-3.5 w-3.5" />
-                  <span>Gemini AI</span>
+                  <span>DeepSeek AI</span>
                 </button>
                 <button
                   type="button"
@@ -510,11 +520,11 @@ export const ReadingSummaryDrawer: React.FC<ReadingSummaryDrawerProps> = ({
                         </ol>
                       </div>
 
-                      {/* Quick bridge to Gemini AI */}
+                      {/* Quick bridge to DeepSeek AI */}
                       <button
                         type="button"
-                        onClick={() => setActiveTab('gemini')}
-                        className="flex w-full cursor-pointer items-center justify-between rounded-xl border border-[#c8a96e]/30 bg-[#c8a96e]/10 px-4 py-3 text-left transition-colors hover:bg-[#c8a96e]/16"
+                        onClick={() => setActiveTab('deepseek')}
+                        className="flex w-full cursor-pointer items-center justify-between gap-3 rounded-xl border border-[#c8a96e]/30 bg-[#c8a96e]/10 px-4 py-3 text-left transition-colors hover:bg-[#c8a96e]/16"
                       >
                         <div>
                           <div className="flex items-center gap-1.5 text-xs font-semibold text-[#e5cc9b]">
@@ -522,9 +532,9 @@ export const ReadingSummaryDrawer: React.FC<ReadingSummaryDrawerProps> = ({
                             <span>想要更贴合具体情境的长文深度解读？</span>
                           </div>
                           <p className="mt-0.5 text-[11px] text-[#b9b2a4]">
-                            {geminiReady
-                              ? `已就绪（${geminiConfig.model}），点击切换至 Gemini AI 实时解牌`
-                              : '已预留 Gemini API 接口，填入 Key 或代理地址即可一键流式解牌'}
+                            {deepSeekReady
+                              ? `已就绪（${deepSeekConfig.model}），点击切换至 DeepSeek 实时解牌`
+                              : '已内置 DeepSeek API 接口，国内直连、便宜好用'}
                           </p>
                         </div>
                         <span className="shrink-0 rounded-full bg-[#c8a96e] px-3 py-1 text-xs font-semibold text-[#0b0e14]">
@@ -536,7 +546,7 @@ export const ReadingSummaryDrawer: React.FC<ReadingSummaryDrawerProps> = ({
                 </>
               )}
 
-              {activeTab === 'gemini' && (
+              {activeTab === 'deepseek' && (
                 <div className="space-y-4">
                   {/* Status & action bar */}
                   <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-[#c8a96e]/18 bg-[#111622]/80 px-4 py-3">
@@ -544,17 +554,17 @@ export const ReadingSummaryDrawer: React.FC<ReadingSummaryDrawerProps> = ({
                       <div className="flex items-center gap-1.5 text-[#f0ebe1]">
                         <span
                           className={`h-2 w-2 rounded-full ${
-                            geminiReady ? 'bg-emerald-400' : 'bg-amber-400/80'
+                            deepSeekReady ? 'bg-emerald-400' : 'bg-amber-400/80'
                           }`}
                         />
                         <span className="font-medium">
-                          {geminiReady ? `模型：${geminiConfig.model}` : '尚未配置 Gemini API'}
+                          {deepSeekReady ? `模型：${deepSeekConfig.model}` : '尚未配置 DeepSeek API'}
                         </span>
                       </div>
                       <p className="mt-0.5 text-[11px] text-[#8d95a6]">
-                        {geminiReady
-                          ? '流式直连 / 自定义代理均支持'
-                          : '支持 Google AI Studio Key 或兼容代理 Base URL'}
+                        {deepSeekReady
+                          ? '支持 V3 极速流式与 R1 深度推理'
+                          : '支持 DeepSeek 官方直连或任意 OpenAI 兼容中转'}
                       </p>
                     </div>
 
@@ -562,17 +572,17 @@ export const ReadingSummaryDrawer: React.FC<ReadingSummaryDrawerProps> = ({
                       {isStreaming ? (
                         <button
                           type="button"
-                          onClick={handleStopGemini}
+                          onClick={handleStopDeepSeek}
                           className="inline-flex cursor-pointer items-center gap-1.5 rounded-full border border-rose-400/40 bg-rose-500/15 px-3.5 py-1.5 text-xs font-medium text-rose-200 transition-colors hover:bg-rose-500/25"
                         >
                           <Square className="h-3 w-3 fill-current" />
                           <span>停止</span>
                         </button>
-                      ) : geminiReady ? (
+                      ) : deepSeekReady ? (
                         <button
                           type="button"
                           disabled={revealedCount === 0}
-                          onClick={handleRunGemini}
+                          onClick={handleRunDeepSeek}
                           className="inline-flex cursor-pointer items-center gap-1.5 rounded-full bg-[#c8a96e] px-4 py-1.5 text-xs font-semibold text-[#0b0e14] transition-transform hover:bg-[#d8bc85] active:scale-[0.97] disabled:cursor-not-allowed disabled:opacity-40"
                         >
                           {aiReading ? (
@@ -580,16 +590,16 @@ export const ReadingSummaryDrawer: React.FC<ReadingSummaryDrawerProps> = ({
                           ) : (
                             <Sparkles className="h-3.5 w-3.5" />
                           )}
-                          <span>{aiReading ? '重新解读' : '开始 Gemini 解读'}</span>
+                          <span>{aiReading ? '重新解读' : '开始 DeepSeek 解读'}</span>
                         </button>
                       ) : (
                         <button
                           type="button"
-                          onClick={onOpenGeminiSettings}
+                          onClick={onOpenDeepSeekSettings}
                           className="inline-flex cursor-pointer items-center gap-1.5 rounded-full bg-[#c8a96e] px-4 py-1.5 text-xs font-semibold text-[#0b0e14] transition-transform hover:bg-[#d8bc85] active:scale-[0.97]"
                         >
                           <Settings2 className="h-3.5 w-3.5" />
-                          <span>配置 API 接口</span>
+                          <span>配置 API Key</span>
                         </button>
                       )}
                     </div>
@@ -600,11 +610,41 @@ export const ReadingSummaryDrawer: React.FC<ReadingSummaryDrawerProps> = ({
                       <div>{streamError}</div>
                       <button
                         type="button"
-                        onClick={onOpenGeminiSettings}
+                        onClick={onOpenDeepSeekSettings}
                         className="mt-2 cursor-pointer text-[#e5cc9b] underline underline-offset-2"
                       >
-                        打开 Gemini 接口配置检查 Key 或代理地址 →
+                        打开 DeepSeek 接口配置检查 Key 或模型 →
                       </button>
+                    </div>
+                  )}
+
+                  {/* Collapsible DeepSeek-R1 Reasoning Process */}
+                  {reasoningText && (
+                    <div className="rounded-xl border border-[#c8a96e]/16 bg-[#0e131e]/80 px-3.5 py-2.5">
+                      <button
+                        type="button"
+                        onClick={() => setShowReasoning((v) => !v)}
+                        className="flex w-full cursor-pointer items-center justify-between text-xs text-[#b9b2a4] hover:text-[#f0ebe1]"
+                      >
+                        <span className="inline-flex items-center gap-1.5">
+                          <Brain className="h-3.5 w-3.5 text-[#c8a96e]" />
+                          <span>
+                            {isStreaming && !aiReading
+                              ? 'DeepSeek-R1 正在深度推演牌阵关联…'
+                              : '查看 DeepSeek 推理思考过程'}
+                          </span>
+                        </span>
+                        {showReasoning ? (
+                          <ChevronUp className="h-3.5 w-3.5" />
+                        ) : (
+                          <ChevronDown className="h-3.5 w-3.5" />
+                        )}
+                      </button>
+                      {showReasoning && (
+                        <p className="mt-2 whitespace-pre-wrap border-t border-[#c8a96e]/12 pt-2 text-[11px] leading-relaxed text-[#8d95a6]">
+                          {reasoningText}
+                        </p>
+                      )}
                     </div>
                   )}
 
@@ -619,8 +659,8 @@ export const ReadingSummaryDrawer: React.FC<ReadingSummaryDrawerProps> = ({
                           )}
                           <span>
                             {isStreaming
-                              ? `Gemini 正在结合牌阵推演（${geminiConfig.model}）…`
-                              : `由 ${aiModelUsed || geminiConfig.model} 生成`}
+                              ? `DeepSeek 正在结合牌阵推演（${deepSeekConfig.model}）…`
+                              : `由 ${aiModelUsed || deepSeekConfig.model} 生成`}
                           </span>
                         </span>
                         {!isStreaming && (
@@ -643,18 +683,18 @@ export const ReadingSummaryDrawer: React.FC<ReadingSummaryDrawerProps> = ({
                   ) : isStreaming ? (
                     <div className="flex flex-col items-center justify-center gap-2.5 rounded-xl border border-[#c8a96e]/18 bg-[#111622]/75 py-10 text-xs text-[#b9b2a4]">
                       <Loader2 className="h-5 w-5 animate-spin text-[#c8a96e]" />
-                      <span>正在连接 Gemini 并解析当前牌阵…</span>
+                      <span>正在连接 DeepSeek 并解析当前牌阵…</span>
                     </div>
                   ) : (
                     <div className="rounded-xl border border-dashed border-[#c8a96e]/25 bg-[#111622]/60 p-5 text-center">
                       <Sparkles className="mx-auto h-6 w-6 text-[#c8a96e]/80" />
                       <h4 className="mt-2 font-serif-display text-base font-semibold text-[#f3eee4]">
-                        {geminiReady ? '点击上方按钮发起 Gemini 深度解读' : '预留 Gemini API 实时解牌接口'}
+                        {deepSeekReady ? '点击上方按钮发起 DeepSeek 深度解读' : '预留 DeepSeek AI 实时解牌接口'}
                       </h4>
                       <p className="mx-auto mt-1.5 max-w-sm text-xs leading-relaxed text-[#9aa0ad]">
-                        {geminiReady
-                          ? '系统会自动把你的占卜问题、牌阵位置、正逆位牌义和元素关联发给 Gemini，流式输出完整解读并自动存入历史记录。'
-                          : '填入你的 Gemini API Key（或自行部署的反代地址）即可直接在页面内调用 Gemini 2.5 Flash / Pro 流式解牌；也支持下方一键复制结构化提示词手动粘贴使用。'}
+                        {deepSeekReady
+                          ? '系统会自动把你的占卜问题、牌阵位置、正逆位牌义和元素关联发给 DeepSeek，流式输出完整解读并自动存入本地历史。'
+                          : '填入 DeepSeek API Key 即可国内直连流式调用 DeepSeek-V3 / R1 深度解牌（单次解读成本低至几厘钱）；也支持下方一键复制提示词手动使用。'}
                       </p>
                     </div>
                   )}
@@ -735,8 +775,8 @@ export const ReadingSummaryDrawer: React.FC<ReadingSummaryDrawerProps> = ({
               )}
             </div>
 
-            {/* Footer actions */}
-            <div className="flex flex-wrap items-center justify-between gap-2 border-t border-[#c8a96e]/16 px-5 py-3.5">
+            {/* Footer actions with iOS home-indicator safe area */}
+            <div className="flex flex-wrap items-center justify-between gap-2 border-t border-[#c8a96e]/16 px-5 pt-3 pb-[max(0.875rem,env(safe-area-inset-bottom))]">
               <button
                 type="button"
                 onClick={handleCopyPrompt}

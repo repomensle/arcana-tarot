@@ -147,7 +147,7 @@ export const ShuffleDeckStage: React.FC<ShuffleDeckStageProps> = ({
   };
 
   return (
-    <div className="flex h-full w-full flex-col items-center justify-between px-4 pt-3 pb-5 sm:px-6 sm:pt-4 sm:pb-7">
+    <div className="flex h-full w-full flex-col items-center justify-between px-4 pt-3 pb-[max(1.25rem,env(safe-area-inset-bottom))] sm:px-6 sm:pt-4 sm:pb-7">
       {/* Subtle intention input + spread context */}
       <div className="flex w-full max-w-lg flex-col items-center gap-2 text-center">
         <div className="flex items-center gap-2 text-xs text-[#a3aab8]">
@@ -211,8 +211,8 @@ export const ShuffleDeckStage: React.FC<ShuffleDeckStageProps> = ({
             }}
           />
 
-          {/* Stacked physical cards (hero-scaled for viewport) */}
-          <div className="relative w-[clamp(180px,min(48vw,31vh),256px)]">
+          {/* Stacked physical cards (hero-scaled and optically centered inside the compass ring) */}
+          <div className="relative w-[clamp(178px,min(46vw,30vh),252px)] translate-y-[6px]">
             {/* Single soft calibrated contact shadow beneath entire deck (never multiplied per layer) */}
             <div
               aria-hidden="true"
@@ -307,13 +307,13 @@ export const ShuffleDeckStage: React.FC<ShuffleDeckStageProps> = ({
         </p>
       </div>
 
-      {/* Action bar: secondary shuffle/cut controls + single primary CTA */}
-      <div className="flex flex-col items-center gap-3 sm:flex-row sm:gap-4">
-        <div className="glass-bar inline-flex items-center rounded-full p-1">
+      {/* Action bar: cohesive height & centered alignment across mobile and desktop */}
+      <div className="flex w-full max-w-md flex-col items-center justify-center gap-2.5 sm:max-w-none sm:flex-row sm:gap-3.5">
+        <div className="glass-bar inline-flex h-11 items-center rounded-full p-1">
           <button
             type="button"
             onClick={triggerRiffleShuffle}
-            className="inline-flex cursor-pointer items-center gap-1.5 rounded-full px-4 py-2 text-sm text-[#e5ded0] transition-colors duration-150 hover:bg-[#c8a96e]/14 active:scale-[0.97]"
+            className="inline-flex h-full cursor-pointer items-center gap-1.5 rounded-full px-4 text-sm text-[#e5ded0] transition-colors duration-150 hover:bg-[#c8a96e]/14 active:scale-[0.97]"
           >
             <Shuffle className="h-4 w-4 text-[#c8a96e]" />
             <span>交错洗牌</span>
@@ -322,7 +322,7 @@ export const ShuffleDeckStage: React.FC<ShuffleDeckStageProps> = ({
           <button
             type="button"
             onClick={triggerCutDeck}
-            className="inline-flex cursor-pointer items-center gap-1.5 rounded-full px-4 py-2 text-sm text-[#e5ded0] transition-colors duration-150 hover:bg-[#c8a96e]/14 active:scale-[0.97]"
+            className="inline-flex h-full cursor-pointer items-center gap-1.5 rounded-full px-4 text-sm text-[#e5ded0] transition-colors duration-150 hover:bg-[#c8a96e]/14 active:scale-[0.97]"
           >
             <Scissors className="h-4 w-4 text-[#c8a96e]" />
             <span>切牌</span>
@@ -335,7 +335,7 @@ export const ShuffleDeckStage: React.FC<ShuffleDeckStageProps> = ({
             soundEngine.playDraw();
             onProceedToFan();
           }}
-          className="inline-flex cursor-pointer items-center gap-2 rounded-full bg-[#c8a96e] px-7 py-2.5 text-sm font-semibold text-[#0b0e14] shadow-[0_8px_24px_rgba(200,169,110,0.28)] transition-transform duration-150 hover:bg-[#d8bc85] active:scale-[0.97]"
+          className="inline-flex h-11 cursor-pointer items-center justify-center gap-2 rounded-full bg-[#c8a96e] px-7 text-sm font-semibold text-[#0b0e14] shadow-[0_8px_24px_rgba(200,169,110,0.28)] transition-transform duration-150 hover:bg-[#d8bc85] active:scale-[0.97]"
         >
           <Sparkles className="h-4 w-4" />
           <span>展开牌扇抽牌</span>

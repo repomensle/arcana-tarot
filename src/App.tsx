@@ -17,7 +17,11 @@ import { buildAIPrompt, SPREAD_MAP, SPREADS } from './data/spreads';
 import { cutDeckArray, shuffleArray } from './utils/physics';
 import { soundEngine } from './utils/soundEngine';
 import { preloadCardArtworkById, warmAllAvailableArtworks } from './utils/imagePreloader';
-import { isGeminiConfigured, loadGeminiConfig, type GeminiConfig } from './services/geminiTarotService';
+import {
+  isDeepSeekConfigured,
+  loadDeepSeekConfig,
+  type DeepSeekConfig,
+} from './services/deepseekTarotService';
 import { ShuffleDeckStage } from './components/ShuffleDeckStage';
 import { SpreadBoard } from './components/SpreadBoard';
 import { ArcFanDrawer } from './components/ArcFanDrawer';
@@ -25,7 +29,7 @@ import { CardDetailModal } from './components/CardDetailModal';
 import { ReadingSummaryDrawer, type ReadingDrawerTab } from './components/ReadingSummaryDrawer';
 import { HistoryDrawer } from './components/HistoryDrawer';
 import { DeckInspectorModal } from './components/DeckInspectorModal';
-import { GeminiSettingsModal } from './components/GeminiSettingsModal';
+import { DeepSeekSettingsModal } from './components/DeepSeekSettingsModal';
 import type { DeckMode, DrawnCard, ReadingRecord, SpreadId, TableStage } from './types/tarot';
 
 const HISTORY_STORAGE_KEY = 'arcana_tarot_history_v1';
@@ -65,8 +69,8 @@ export const App: React.FC = () => {
   const [summaryTab, setSummaryTab] = useState<ReadingDrawerTab>('synthesis');
   const [historyOpen, setHistoryOpen] = useState<boolean>(false);
   const [deckInspectorOpen, setDeckInspectorOpen] = useState<boolean>(false);
-  const [geminiSettingsOpen, setGeminiSettingsOpen] = useState<boolean>(false);
-  const [geminiConfig, setGeminiConfig] = useState<GeminiConfig>(() => loadGeminiConfig());
+  const [deepSeekSettingsOpen, setDeepSeekSettingsOpen] = useState<boolean>(false);
+  const [deepSeekConfig, setDeepSeekConfig] = useState<DeepSeekConfig>(() => loadDeepSeekConfig());
   const [aiReading, setAiReading] = useState<string>('');
   const [aiModelUsed, setAiModelUsed] = useState<string>('');
   const [quickCopied, setQuickCopied] = useState<boolean>(false);
@@ -77,7 +81,7 @@ export const App: React.FC = () => {
   const revealTimersRef = useRef<number[]>([]);
 
   const spread = SPREAD_MAP[spreadId];
-  const geminiReady = isGeminiConfigured(geminiConfig);
+  const deepSeekReady = isDeepSeekConfigured(deepSeekConfig);
 
   useEffect(() => {
     warmAllAvailableArtworks();
@@ -283,28 +287,126 @@ export const App: React.FC = () => {
 
   return (
     <div className="tarot-table-bg flex h-[100dvh] w-full flex-col overflow-hidden text-[#f0ebe1]">
-      {/* Top Ceremonial Navigation Bar */}
-      <header className="relative z-30 flex shrink-0 flex-wrap items-center justify-between gap-2 border-b border-[#c8a96e]/12 bg-[#0b0e14]/65 px-3 py-2.5 backdrop-blur-xl sm:flex-nowrap sm:px-6 sm:py-3">
-        {/* Brand wordmark */}
-        <div className="flex items-center gap-2.5">
-          <button
-            type="button"
-            onClick={() => resetReading(spreadId, deckMode, true)}
-            className="flex cursor-pointer items-baseline gap-2 text-left"
-          >
-            <span className="font-serif-display text-xl font-semibold tracking-[0.14em] text-[#e5cc9b] sm:text-2xl">
-              ARCANA
-            </span>
-            <span className="hidden text-xs text-[#8f96a6] lg:inline">塔罗占卜台</span>
-          </button>
+      {/* Top Ceremonial Navigation Bar: true 3-column centered desktop grid + balanced 2-row iPhone layout + iOS safe-area top */}
+      <header className="relative z-30 flex shrink-0 flex-col gap-2 border-b border-[#c8a96e]/12 bg-[#0b0e14]/72 px-3 pt-[max(0.625rem,env(safe-area-inset-top))] pb-2.5 backdrop-blur-xl sm:grid sm:grid-cols-[1fr_auto_1fr] sm:items-center sm:gap-3 sm:px-6 sm:py-3">
+        {/* Row 1 on mobile (Brand left + Utility controls right) / Left & Right columns on desktop */}
+        <div className="flex items-center justify-between gap-2 sm:contents">
+          {/* Brand wordmark with matching Arcana celestial emblem */}
+          <div className="flex items-center sm:justify-self-start">
+            <button
+              type="button"
+              onClick={() => resetReading(spreadId, deckMode, true)}
+              className="flex cursor-pointer items-center gap-2 text-left"
+            >
+              <img
+                src="./icons/icon.svg"
+                alt=""
+                aria-hidden="true"
+                className="h-6 w-6 rounded-md ring-1 ring-[#c8a96e]/35 sm:h-7 sm:w-7"
+              />
+              <span className="font-serif-display text-lg font-semibold tracking-[0.14em] text-[#e5cc9b] sm:text-xl">
+                ARCANA
+              </span>
+              <span className="hidden text-xs text-[#8f96a6] xl:inline">塔罗占卜台</span>
+            </button>
+          </div>
+
+          {/* Right utility controls */}
+          <div className="flex items-center gap-1 sm:col-start-3 sm:gap-1.5 sm:justify-self-end">
+            {/* 78 / 22 Deck Toggle */}
+            <button
+              type="button"
+              onClick={() => {
+                const nextMode: DeckMode = deckMode === 'full' ? 'major' : 'full';
+                soundEngine.playBrush(0.4);
+                resetReading(spreadId, nextMode, true);
+              }}
+              title="切换完整78张牌或仅22张大阿尔卡那"
+              className="glass-bar inline-flex h-8 cursor-pointer items-center rounded-full px-2.5 text-xs text-[#d7cfc1] tabular-nums transition-colors hover:border-[#c8a96e]/45 hover:text-[#f0ebe1]"
+            >
+              {deckMode === 'full' ? '78张' : '22大牌'}
+            </button>
+
+            {/* Upright / Reversed Toggle */}
+            <button
+              type="button"
+              onClick={() => {
+                soundEngine.playBrush(0.35);
+                setAllowReversed((v) => !v);
+              }}
+              title="开启或关闭逆位抽牌"
+              className={`inline-flex h-8 cursor-pointer items-center rounded-full border px-2.5 text-xs transition-colors ${
+                allowReversed
+                  ? 'border-[#c8a96e]/42 bg-[#c8a96e]/14 text-[#e5cc9b]'
+                  : 'border-[#c8a96e]/16 bg-[#11151e]/60 text-[#8a91a0] hover:text-[#d7cfc1]'
+              }`}
+            >
+              {allowReversed ? '含逆位' : '仅正位'}
+            </button>
+
+            {/* Sound Toggle */}
+            <button
+              type="button"
+              onClick={() => setSoundEnabled((v) => !v)}
+              aria-label={soundEnabled ? '静音' : '开启音效'}
+              title={soundEnabled ? '音效已开启' : '音效已静音'}
+              className="glass-bar inline-flex h-8 w-8 cursor-pointer items-center justify-center rounded-full text-[#c8c0b3] transition-colors hover:border-[#c8a96e]/45 hover:text-[#f0ebe1]"
+            >
+              {soundEnabled ? (
+                <Volume2 className="h-3.5 w-3.5" />
+              ) : (
+                <VolumeX className="h-3.5 w-3.5 text-[#7c8393]" />
+              )}
+            </button>
+
+            {/* History Button */}
+            <button
+              type="button"
+              onClick={() => setHistoryOpen(true)}
+              title="本地占卜记录"
+              className="glass-bar inline-flex h-8 cursor-pointer items-center justify-center gap-1.5 rounded-full px-2.5 text-xs text-[#d7cfc1] transition-colors hover:border-[#c8a96e]/45 hover:text-[#f0ebe1]"
+            >
+              <History className="h-3.5 w-3.5 text-[#c8a96e]" />
+              <span className="hidden lg:inline">记录</span>
+            </button>
+
+            {/* DeepSeek API Settings Button */}
+            <button
+              type="button"
+              onClick={() => setDeepSeekSettingsOpen(true)}
+              title={
+                deepSeekReady ? `DeepSeek AI 已就绪 (${deepSeekConfig.model})` : '配置 DeepSeek API 接口'
+              }
+              className="glass-bar inline-flex h-8 cursor-pointer items-center justify-center gap-1.5 rounded-full px-2.5 text-xs text-[#d7cfc1] transition-colors hover:border-[#c8a96e]/45 hover:text-[#f0ebe1]"
+            >
+              <span
+                className={`h-1.5 w-1.5 rounded-full ${
+                  deepSeekReady ? 'bg-emerald-400' : 'bg-[#7f8696]'
+                }`}
+              />
+              <Sparkles className="h-3.5 w-3.5 text-[#c8a96e]" />
+              <span className="hidden md:inline">DeepSeek</span>
+            </button>
+
+            {/* Deck Inspector Button */}
+            <button
+              type="button"
+              onClick={() => setDeckInspectorOpen(true)}
+              title="78张牌库与批量换图核对"
+              className="glass-bar inline-flex h-8 cursor-pointer items-center justify-center gap-1.5 rounded-full px-2.5 text-xs text-[#d7cfc1] transition-colors hover:border-[#c8a96e]/45 hover:text-[#f0ebe1]"
+            >
+              <Layers className="h-3.5 w-3.5 text-[#c8a96e]" />
+              <span className="hidden lg:inline">牌库</span>
+            </button>
+          </div>
         </div>
 
-        {/* Spread Segmented Selector (Desktop centered, Mobile compact row) */}
+        {/* Spread Segmented Selector: mathematically dead-center on desktop, full-width equal 4-col bar on mobile */}
         <nav
           aria-label="选择牌阵"
-          className="order-3 flex w-full items-center justify-center sm:order-2 sm:w-auto"
+          className="flex w-full items-center justify-center sm:col-start-2 sm:row-start-1 sm:w-auto"
         >
-          <div className="glass-bar inline-flex max-w-full items-center rounded-full p-0.5">
+          <div className="glass-bar grid w-full grid-cols-4 items-center rounded-full p-0.5 sm:inline-flex sm:w-auto">
             {SPREADS.map((item) => {
               const active = item.id === spreadId;
               return (
@@ -317,7 +419,7 @@ export const App: React.FC = () => {
                       resetReading(item.id, deckMode, true);
                     }
                   }}
-                  className={`cursor-pointer whitespace-nowrap rounded-full px-3 py-1.5 text-xs transition-colors sm:px-3.5 sm:text-[13px] ${
+                  className={`cursor-pointer whitespace-nowrap rounded-full px-2 py-1.5 text-center text-xs transition-colors sm:px-3.5 sm:text-[13px] ${
                     active
                       ? 'bg-[#c8a96e] font-semibold text-[#0b0e14]'
                       : 'text-[#b5bcc9] hover:text-[#f0ebe1]'
@@ -329,89 +431,6 @@ export const App: React.FC = () => {
             })}
           </div>
         </nav>
-
-        {/* Right utility controls */}
-        <div className="order-2 flex items-center gap-1.5 sm:order-3 sm:gap-2">
-          {/* 78 / 22 Deck Toggle */}
-          <button
-            type="button"
-            onClick={() => {
-              const nextMode: DeckMode = deckMode === 'full' ? 'major' : 'full';
-              soundEngine.playBrush(0.4);
-              resetReading(spreadId, nextMode, true);
-            }}
-            title="切换完整78张牌或仅22张大阿尔卡那"
-            className="glass-bar cursor-pointer rounded-full px-2.5 py-1.5 text-xs text-[#d7cfc1] tabular-nums transition-colors hover:border-[#c8a96e]/45 hover:text-[#f0ebe1]"
-          >
-            {deckMode === 'full' ? '78张' : '22大牌'}
-          </button>
-
-          {/* Upright / Reversed Toggle */}
-          <button
-            type="button"
-            onClick={() => {
-              soundEngine.playBrush(0.35);
-              setAllowReversed((v) => !v);
-            }}
-            title="开启或关闭逆位抽牌"
-            className={`cursor-pointer rounded-full border px-2.5 py-1.5 text-xs transition-colors ${
-              allowReversed
-                ? 'border-[#c8a96e]/42 bg-[#c8a96e]/14 text-[#e5cc9b]'
-                : 'border-[#c8a96e]/16 bg-[#11151e]/60 text-[#8a91a0] hover:text-[#d7cfc1]'
-            }`}
-          >
-            {allowReversed ? '含逆位' : '仅正位'}
-          </button>
-
-          {/* Sound Toggle */}
-          <button
-            type="button"
-            onClick={() => setSoundEnabled((v) => !v)}
-            aria-label={soundEnabled ? '静音' : '开启音效'}
-            title={soundEnabled ? '音效已开启' : '音效已静音'}
-            className="glass-bar inline-flex h-8 w-8 cursor-pointer items-center justify-center rounded-full text-[#c8c0b3] transition-colors hover:border-[#c8a96e]/45 hover:text-[#f0ebe1]"
-          >
-            {soundEnabled ? <Volume2 className="h-3.5 w-3.5" /> : <VolumeX className="h-3.5 w-3.5 text-[#7c8393]" />}
-          </button>
-
-          {/* History Button */}
-          <button
-            type="button"
-            onClick={() => setHistoryOpen(true)}
-            title="本地占卜记录"
-            className="glass-bar inline-flex h-8 cursor-pointer items-center gap-1.5 rounded-full px-2.5 text-xs text-[#d7cfc1] transition-colors hover:border-[#c8a96e]/45 hover:text-[#f0ebe1]"
-          >
-            <History className="h-3.5 w-3.5 text-[#c8a96e]" />
-            <span className="hidden md:inline">记录</span>
-          </button>
-
-          {/* Gemini API Settings Button */}
-          <button
-            type="button"
-            onClick={() => setGeminiSettingsOpen(true)}
-            title={geminiReady ? `Gemini AI 已就绪 (${geminiConfig.model})` : '配置 Gemini API 接口'}
-            className="glass-bar inline-flex h-8 cursor-pointer items-center gap-1.5 rounded-full px-2.5 text-xs text-[#d7cfc1] transition-colors hover:border-[#c8a96e]/45 hover:text-[#f0ebe1]"
-          >
-            <span
-              className={`h-1.5 w-1.5 rounded-full ${
-                geminiReady ? 'bg-emerald-400' : 'bg-[#7f8696]'
-              }`}
-            />
-            <Sparkles className="h-3.5 w-3.5 text-[#c8a96e]" />
-            <span className="hidden md:inline">Gemini</span>
-          </button>
-
-          {/* Deck Inspector Button */}
-          <button
-            type="button"
-            onClick={() => setDeckInspectorOpen(true)}
-            title="78张牌库与批量换图核对"
-            className="glass-bar inline-flex h-8 cursor-pointer items-center gap-1.5 rounded-full px-2.5 text-xs text-[#d7cfc1] transition-colors hover:border-[#c8a96e]/45 hover:text-[#f0ebe1]"
-          >
-            <Layers className="h-3.5 w-3.5 text-[#c8a96e]" />
-            <span className="hidden md:inline">牌库</span>
-          </button>
-        </div>
       </header>
 
       {/* Main Interactive Ceremonial Table */}
@@ -447,35 +466,41 @@ export const App: React.FC = () => {
               transition={{ duration: 0.22 }}
               className="flex h-full w-full flex-col"
             >
-              {/* Top compact status bar inside fan stage */}
-              <div className="flex shrink-0 items-center justify-between px-4 pt-2.5 sm:px-6">
-                <button
-                  type="button"
-                  onClick={() => {
-                    soundEngine.playBrush(0.4);
-                    resetReading(spreadId, deckMode, true);
-                  }}
-                  className="inline-flex cursor-pointer items-center gap-1.5 rounded-full px-3 py-1 text-xs text-[#9aa0ad] transition-colors hover:bg-[#c8a96e]/12 hover:text-[#f0ebe1]"
-                >
-                  <RotateCcw className="h-3.5 w-3.5" />
-                  <span>返回洗牌</span>
-                </button>
+              {/* Top compact status bar inside fan stage: balanced 3-col alignment */}
+              <div className="grid shrink-0 grid-cols-[1fr_auto_1fr] items-center gap-2 px-4 pt-2.5 sm:px-6">
+                <div className="justify-self-start">
+                  <button
+                    type="button"
+                    onClick={() => {
+                      soundEngine.playBrush(0.4);
+                      resetReading(spreadId, deckMode, true);
+                    }}
+                    className="inline-flex cursor-pointer items-center gap-1.5 rounded-full px-2.5 py-1 text-xs text-[#9aa0ad] transition-colors hover:bg-[#c8a96e]/12 hover:text-[#f0ebe1]"
+                  >
+                    <RotateCcw className="h-3.5 w-3.5" />
+                    <span>返回洗牌</span>
+                  </button>
+                </div>
 
-                {question.trim() && (
-                  <p className="hidden max-w-md truncate text-xs text-[#b9b2a4] md:block">
-                    「{question.trim()}」
-                  </p>
-                )}
+                <div className="min-w-0 justify-self-center">
+                  {question.trim() && (
+                    <p className="hidden max-w-md truncate text-center text-xs text-[#b9b2a4] md:block">
+                      「{question.trim()}」
+                    </p>
+                  )}
+                </div>
 
-                <button
-                  type="button"
-                  disabled={drawnCards.length === 0}
-                  onClick={handleUndoLastDraw}
-                  className="inline-flex cursor-pointer items-center gap-1.5 rounded-full px-3 py-1 text-xs text-[#9aa0ad] transition-colors hover:bg-[#c8a96e]/12 hover:text-[#f0ebe1] disabled:pointer-events-none disabled:opacity-30"
-                >
-                  <Undo2 className="h-3.5 w-3.5" />
-                  <span>撤回上一张</span>
-                </button>
+                <div className="justify-self-end">
+                  <button
+                    type="button"
+                    disabled={drawnCards.length === 0}
+                    onClick={handleUndoLastDraw}
+                    className="inline-flex cursor-pointer items-center gap-1.5 rounded-full px-2.5 py-1 text-xs text-[#9aa0ad] transition-colors hover:bg-[#c8a96e]/12 hover:text-[#f0ebe1] disabled:pointer-events-none disabled:opacity-30"
+                  >
+                    <Undo2 className="h-3.5 w-3.5" />
+                    <span>撤回上一张</span>
+                  </button>
+                </div>
               </div>
 
               {/* Upper area: Live Spread Slots */}
@@ -549,17 +574,31 @@ export const App: React.FC = () => {
                 />
               </div>
 
-              {/* Bottom floating reading controls */}
-              <div className="flex shrink-0 flex-wrap items-center justify-center gap-2.5 px-4 pb-5 sm:gap-3 sm:pb-6">
+              {/* Bottom floating reading controls: symmetrical capsule dock with iOS safe-area inset */}
+              <div className="flex shrink-0 flex-col items-center justify-center gap-2.5 px-4 pt-1 pb-[max(1.25rem,env(safe-area-inset-bottom))] sm:flex-row sm:gap-3 sm:pb-6">
                 {!allRevealed ? (
-                  <button
-                    type="button"
-                    onClick={handleRevealAll}
-                    className="inline-flex cursor-pointer items-center gap-2 rounded-full bg-[#c8a96e] px-6 py-2.5 text-sm font-semibold text-[#0b0e14] shadow-[0_8px_24px_rgba(200,169,110,0.28)] transition-transform hover:bg-[#d8bc85] active:scale-[0.97]"
-                  >
-                    <Sparkles className="h-4 w-4" />
-                    <span>依次翻开全部</span>
-                  </button>
+                  <div className="flex items-center justify-center gap-2.5 sm:gap-3">
+                    <button
+                      type="button"
+                      onClick={handleRevealAll}
+                      className="inline-flex h-11 cursor-pointer items-center gap-2 rounded-full bg-[#c8a96e] px-6 text-sm font-semibold text-[#0b0e14] shadow-[0_8px_24px_rgba(200,169,110,0.28)] transition-transform hover:bg-[#d8bc85] active:scale-[0.97]"
+                    >
+                      <Sparkles className="h-4 w-4" />
+                      <span>依次翻开全部</span>
+                    </button>
+
+                    <button
+                      type="button"
+                      onClick={() => {
+                        soundEngine.playCut();
+                        resetReading(spreadId, deckMode, false);
+                      }}
+                      className="glass-bar inline-flex h-11 cursor-pointer items-center gap-1.5 rounded-full px-4 text-sm text-[#b9b2a4] transition-colors hover:border-[#c8a96e]/40 hover:text-[#f0ebe1] active:scale-[0.97]"
+                    >
+                      <RotateCcw className="h-4 w-4" />
+                      <span>重新占卜</span>
+                    </button>
+                  </div>
                 ) : (
                   <>
                     <button
@@ -568,50 +607,56 @@ export const App: React.FC = () => {
                         setSummaryTab('synthesis');
                         setSummaryOpen(true);
                       }}
-                      className="inline-flex cursor-pointer items-center gap-2 rounded-full bg-[#c8a96e] px-6 py-2.5 text-sm font-semibold text-[#0b0e14] shadow-[0_8px_24px_rgba(200,169,110,0.28)] transition-transform hover:bg-[#d8bc85] active:scale-[0.97]"
+                      className="inline-flex h-11 cursor-pointer items-center justify-center gap-2 rounded-full bg-[#c8a96e] px-7 text-sm font-semibold text-[#0b0e14] shadow-[0_8px_24px_rgba(200,169,110,0.28)] transition-transform hover:bg-[#d8bc85] active:scale-[0.97]"
                     >
                       <BookOpen className="h-4 w-4" />
                       <span>深度牌阵解读</span>
                     </button>
 
-                    <button
-                      type="button"
-                      onClick={() => {
-                        setSummaryTab('gemini');
-                        setSummaryOpen(true);
-                      }}
-                      className="glass-bar inline-flex cursor-pointer items-center gap-1.5 rounded-full px-4 py-2.5 text-sm text-[#e5cc9b] transition-colors hover:border-[#c8a96e]/55 hover:bg-[#c8a96e]/12 active:scale-[0.97]"
-                    >
-                      <Sparkles className="h-4 w-4 text-[#c8a96e]" />
-                      <span>Gemini AI 解牌</span>
-                    </button>
+                    <div className="glass-bar inline-flex h-11 items-center rounded-full p-1">
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setSummaryTab('deepseek');
+                          setSummaryOpen(true);
+                        }}
+                        className="inline-flex h-full cursor-pointer items-center gap-1.5 rounded-full px-3.5 text-xs font-medium text-[#e5cc9b] transition-colors hover:bg-[#c8a96e]/14 active:scale-[0.97] sm:text-sm"
+                      >
+                        <Sparkles className="h-3.5 w-3.5 text-[#c8a96e]" />
+                        <span>DeepSeek</span>
+                      </button>
 
-                    <button
-                      type="button"
-                      onClick={handleQuickCopyPrompt}
-                      className="glass-bar inline-flex cursor-pointer items-center gap-1.5 rounded-full px-4 py-2.5 text-sm text-[#e5ded0] transition-colors hover:border-[#c8a96e]/50 hover:text-[#f0ebe1] active:scale-[0.97]"
-                    >
-                      {quickCopied ? (
-                        <Check className="h-4 w-4 text-emerald-400" />
-                      ) : (
-                        <Copy className="h-4 w-4 text-[#c8a96e]" />
-                      )}
-                      <span>{quickCopied ? '已复制提示词' : '复制提示词'}</span>
-                    </button>
+                      <span className="h-4 w-px bg-[#c8a96e]/20" aria-hidden="true" />
+
+                      <button
+                        type="button"
+                        onClick={handleQuickCopyPrompt}
+                        className="inline-flex h-full cursor-pointer items-center gap-1.5 rounded-full px-3.5 text-xs text-[#e5ded0] transition-colors hover:bg-[#c8a96e]/14 active:scale-[0.97] sm:text-sm"
+                      >
+                        {quickCopied ? (
+                          <Check className="h-3.5 w-3.5 text-emerald-400" />
+                        ) : (
+                          <Copy className="h-3.5 w-3.5 text-[#c8a96e]" />
+                        )}
+                        <span>{quickCopied ? '已复制' : '复制提示词'}</span>
+                      </button>
+
+                      <span className="h-4 w-px bg-[#c8a96e]/20" aria-hidden="true" />
+
+                      <button
+                        type="button"
+                        onClick={() => {
+                          soundEngine.playCut();
+                          resetReading(spreadId, deckMode, false);
+                        }}
+                        className="inline-flex h-full cursor-pointer items-center gap-1.5 rounded-full px-3.5 text-xs text-[#b9b2a4] transition-colors hover:bg-[#c8a96e]/14 hover:text-[#f0ebe1] active:scale-[0.97] sm:text-sm"
+                      >
+                        <RotateCcw className="h-3.5 w-3.5" />
+                        <span>重抽</span>
+                      </button>
+                    </div>
                   </>
                 )}
-
-                <button
-                  type="button"
-                  onClick={() => {
-                    soundEngine.playCut();
-                    resetReading(spreadId, deckMode, false);
-                  }}
-                  className="glass-bar inline-flex cursor-pointer items-center gap-1.5 rounded-full px-4 py-2.5 text-sm text-[#b9b2a4] transition-colors hover:border-[#c8a96e]/40 hover:text-[#f0ebe1] active:scale-[0.97]"
-                >
-                  <RotateCcw className="h-4 w-4" />
-                  <span>重新占卜</span>
-                </button>
               </div>
             </motion.section>
           )}
@@ -635,19 +680,19 @@ export const App: React.FC = () => {
         onQuestionChange={setQuestion}
         spread={spread}
         drawnCards={drawnCards}
-        geminiConfig={geminiConfig}
+        deepSeekConfig={deepSeekConfig}
         aiReading={aiReading}
         aiModelUsed={aiModelUsed}
         onAiReadingChange={handleAiReadingChange}
-        onOpenGeminiSettings={() => setGeminiSettingsOpen(true)}
+        onOpenDeepSeekSettings={() => setDeepSeekSettingsOpen(true)}
         onClose={() => setSummaryOpen(false)}
         onInspectCard={(slotIdx) => setInspectSlotIndex(slotIdx)}
       />
 
-      <GeminiSettingsModal
-        open={geminiSettingsOpen}
-        onClose={() => setGeminiSettingsOpen(false)}
-        onConfigSaved={setGeminiConfig}
+      <DeepSeekSettingsModal
+        open={deepSeekSettingsOpen}
+        onClose={() => setDeepSeekSettingsOpen(false)}
+        onConfigSaved={setDeepSeekConfig}
       />
 
       <HistoryDrawer

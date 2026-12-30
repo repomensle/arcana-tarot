@@ -1,0 +1,88 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024" width="1024" height="1024">
+  <defs>
+    <!-- Midnight sapphire velvet backdrop matching ARCANA table -->
+    <radialGradient id="bgGlow" cx="50%" cy="38%" r="68%">
+      <stop offset="0%" stop-color="#1E2842" />
+      <stop offset="55%" stop-color="#111726" />
+      <stop offset="100%" stop-color="#090C14" />
+    </radialGradient>
+
+    <!-- Soft warm candlelight aura behind the emblem -->
+    <radialGradient id="goldAura" cx="50%" cy="48%" r="36%">
+      <stop offset="0%" stop-color="#DFBC7A" stop-opacity="0.22" />
+      <stop offset="55%" stop-color="#C8A96E" stop-opacity="0.06" />
+      <stop offset="100%" stop-color="#C8A96E" stop-opacity="0" />
+    </radialGradient>
+
+    <!-- Burnished antique gold metallic gradient -->
+    <linearGradient id="goldMetal" x1="20%" y1="12%" x2="82%" y2="88%">
+      <stop offset="0%" stop-color="#F6E5BC" />
+      <stop offset="42%" stop-color="#D9B778" />
+      <stop offset="78%" stop-color="#BA9352" />
+      <stop offset="100%" stop-color="#8F6D38" />
+    </linearGradient>
+
+    <!-- Brighter highlight gradient for the four-pointed Polaris star -->
+    <linearGradient id="starLight" x1="50%" y1="0%" x2="50%" y2="100%">
+      <stop offset="0%" stop-color="#FFF5DC" />
+      <stop offset="55%" stop-color="#E8CA8C" />
+      <stop offset="100%" stop-color="#C19A56" />
+    </linearGradient>
+
+    <!-- Subtle hairline gold stroke -->
+    <linearGradient id="ringStroke" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#F0D8A4" stop-opacity="0.62" />
+      <stop offset="50%" stop-color="#C8A96E" stop-opacity="0.28" />
+      <stop offset="100%" stop-color="#F0D8A4" stop-opacity="0.52" />
+    </linearGradient>
+
+    <!-- Mask to carve a clean geometric crescent moon -->
+    <mask id="crescentMask">
+      <rect width="1024" height="1024" fill="black" />
+      <circle cx="512" cy="542" r="244" fill="white" />
+      <circle cx="512" cy="462" r="206" fill="black" />
+    </mask>
+  </defs>
+
+  <!-- Full-bleed midnight background (iOS applies its own squircle mask) -->
+  <rect width="1024" height="1024" fill="url(#bgGlow)" />
+  <rect width="1024" height="1024" fill="url(#goldAura)" />
+
+  <!-- Minimalist fine celestial halo ring with cardinal ticks -->
+  <circle cx="512" cy="512" r="382" fill="none" stroke="url(#ringStroke)" stroke-width="5" />
+  <circle cx="512" cy="512" r="356" fill="none" stroke="#C8A96E" stroke-opacity="0.16" stroke-width="2.5" stroke-dasharray="6 14" />
+
+  <!-- Four subtle cardinal points on the outer ring -->
+  <g fill="#E5CC9B" fill-opacity="0.72">
+    <circle cx="512" cy="130" r="7" />
+    <circle cx="512" cy="894" r="6" />
+    <circle cx="130" cy="512" r="6" />
+    <circle cx="894" cy="512" r="6" />
+  </g>
+
+  <!-- Sculpted upward-cradling antique gold crescent moon -->
+  <rect width="1024" height="1024" fill="url(#goldMetal)" mask="url(#crescentMask)" />
+
+  <!-- Sharp four-pointed Arcana Polaris star nestled above the crescent -->
+  <path
+    d="M 512 246
+       Q 524 402 664 416
+       Q 524 430 512 586
+       Q 500 430 360 416
+       Q 500 402 512 246 Z"
+    fill="url(#starLight)"
+  />
+
+  <!-- Crisp inner diamond glint inside star center -->
+  <path
+    d="M 512 372 L 525 416 L 512 460 L 499 416 Z"
+    fill="#FFFBF0"
+    fill-opacity="0.75"
+  />
+
+  <!-- Minimal symmetrical twin dust stars for visual poise -->
+  <g fill="#F0D8A4" fill-opacity="0.78">
+    <path d="M 328 310 Q 332 328 350 332 Q 332 336 328 354 Q 324 336 306 332 Q 324 328 328 310 Z" />
+    <path d="M 696 310 Q 700 328 718 332 Q 700 336 696 354 Q 692 336 674 332 Q 692 328 696 310 Z" />
+  </g>
+</svg>

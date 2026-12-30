@@ -324,7 +324,7 @@ export function generateLocalDetailedReading(
   if (lastDrawn && lastCard) {
     const suitLabel = SUIT_META[lastCard.suit].elementZh;
     advice.push(
-      `以终局牌「${lastCard.nameZh}（${suitLabel}）」为风向标，保持开放复盘；如需结合具体细节做深度追问，可切换上方「Gemini AI 解读」获取更细致的个性化长文解析。`,
+      `以终局牌「${lastCard.nameZh}（${suitLabel}）」为风向标，保持开放复盘；如需结合具体细节做深度追问，可切换上方「DeepSeek AI」获取更细致的个性化长文解析。`,
     );
   }
 

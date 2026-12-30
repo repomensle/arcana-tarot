@@ -378,7 +378,7 @@ export const ArcFanDrawer: React.FC<ArcFanDrawerProps> = ({
         onPointerMove={handlePointerMove}
         onPointerUp={(e) => finishGesture(e, false)}
         onPointerCancel={(e) => finishGesture(e, true)}
-        className="relative h-[206px] w-full touch-none overflow-visible cursor-grab active:cursor-grabbing sm:h-[250px]"
+        className="relative h-[192px] w-full touch-none overflow-visible cursor-grab active:cursor-grabbing sm:h-[240px]"
       >
         {visibleIndices.map((idx) => {
           const cardId = remainingCardIds[idx];
@@ -458,8 +458,8 @@ export const ArcFanDrawer: React.FC<ArcFanDrawerProps> = ({
         })}
       </div>
 
-      {/* Slim arc scrub indicator + gesture hint */}
-      <div className="flex w-full max-w-md flex-col items-center gap-1.5 px-6 pb-3 sm:pb-4">
+      {/* Slim arc scrub indicator + gesture hint with iOS home-bar safe area */}
+      <div className="flex w-full max-w-md flex-col items-center gap-1.5 px-6 pb-[max(0.875rem,env(safe-area-inset-bottom))] sm:pb-4">
         <div className="relative h-1 w-40 overflow-hidden rounded-full bg-[#c8a96e]/15">
           <div
             className="absolute top-0 h-full w-10 rounded-full bg-[#c8a96e]/75"
