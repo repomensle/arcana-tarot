@@ -5,7 +5,6 @@ import {
   Check,
   Copy,
   History,
-  Layers,
   RotateCcw,
   Sparkles,
   Undo2,
@@ -28,7 +27,6 @@ import { ArcFanDrawer } from './components/ArcFanDrawer';
 import { CardDetailModal } from './components/CardDetailModal';
 import { ReadingSummaryDrawer, type ReadingDrawerTab } from './components/ReadingSummaryDrawer';
 import { HistoryDrawer } from './components/HistoryDrawer';
-import { DeckInspectorModal } from './components/DeckInspectorModal';
 import { DeepSeekSettingsModal } from './components/DeepSeekSettingsModal';
 import type { DeckMode, DrawnCard, ReadingRecord, SpreadId, TableStage } from './types/tarot';
 
@@ -55,7 +53,7 @@ export const App: React.FC = () => {
   const [deckMode, setDeckMode] = useState<DeckMode>('full');
   const [allowReversed, setAllowReversed] = useState<boolean>(true);
   const [soundEnabled, setSoundEnabled] = useState<boolean>(true);
-  const [showArtworkOverlay, setShowArtworkOverlay] = useState<boolean>(false);
+  const showArtworkOverlay = false;
 
   const [stage, setStage] = useState<TableStage>('shuffle');
   const [question, setQuestion] = useState<string>('');
@@ -68,7 +66,6 @@ export const App: React.FC = () => {
   const [summaryOpen, setSummaryOpen] = useState<boolean>(false);
   const [summaryTab, setSummaryTab] = useState<ReadingDrawerTab>('synthesis');
   const [historyOpen, setHistoryOpen] = useState<boolean>(false);
-  const [deckInspectorOpen, setDeckInspectorOpen] = useState<boolean>(false);
   const [deepSeekSettingsOpen, setDeepSeekSettingsOpen] = useState<boolean>(false);
   const [deepSeekConfig, setDeepSeekConfig] = useState<DeepSeekConfig>(() => loadDeepSeekConfig());
   const [aiReading, setAiReading] = useState<string>('');
@@ -390,18 +387,6 @@ export const App: React.FC = () => {
               />
               <span className="hidden lg:inline">DeepSeek</span>
             </button>
-
-            {/* Deck Inspector Button */}
-            <button
-              type="button"
-              onClick={() => setDeckInspectorOpen(true)}
-              aria-label="78张牌库与批量换图核对"
-              title="78张牌库与批量换图核对"
-              className="glass-bar inline-flex h-8 w-8 shrink-0 cursor-pointer items-center justify-center gap-1.5 whitespace-nowrap rounded-full text-xs text-[#d7cfc1] transition-colors hover:border-[#c8a96e]/45 hover:text-[#f0ebe1] lg:w-auto lg:px-3"
-            >
-              <Layers className="h-3.5 w-3.5 text-[#c8a96e]" />
-              <span className="hidden lg:inline">牌库</span>
-            </button>
           </div>
         </div>
 
@@ -713,13 +698,6 @@ export const App: React.FC = () => {
         onRestoreRecord={handleRestoreRecord}
         onDeleteRecord={(id) => setHistory((prev) => prev.filter((r) => r.id !== id))}
         onClearAll={() => setHistory([])}
-      />
-
-      <DeckInspectorModal
-        open={deckInspectorOpen}
-        showArtworkOverlay={showArtworkOverlay}
-        onToggleArtworkOverlay={setShowArtworkOverlay}
-        onClose={() => setDeckInspectorOpen(false)}
       />
     </div>
   );

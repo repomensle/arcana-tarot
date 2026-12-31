@@ -70,11 +70,18 @@ export function warmAllAvailableArtworks(): void {
   if (warmingStarted || typeof window === 'undefined') return;
   warmingStarted = true;
 
-  const urls = Array.from(new Set(Object.values(AVAILABLE_ARTWORKS)));
+  const cardBackUrl = AVAILABLE_ARTWORKS['card-back'];
+  if (cardBackUrl) {
+    void preloadImage(cardBackUrl, true);
+  }
+
+  const urls = Array.from(new Set(Object.values(AVAILABLE_ARTWORKS))).filter(
+    (u) => u !== cardBackUrl,
+  );
   if (urls.length === 0) return;
 
   const runQueue = async () => {
-    const concurrency = 3;
+    const concurrency = 2;
     let cursor = 0;
 
     const worker = async () => {

@@ -1,5 +1,5 @@
-const APP_CACHE = 'arcana-app-v5';
-const CARDS_CACHE = 'arcana-cards-v2';
+const APP_CACHE = 'arcana-app-v6';
+const CARDS_CACHE = 'arcana-cards-v3';
 
 const CORE_PRECACHE = [
   './',
@@ -8,6 +8,7 @@ const CORE_PRECACHE = [
   './icons/icon.svg',
   './icons/icon-192.png',
   './icons/apple-touch-icon-180.png',
+  './cards/card-back.webp',
 ];
 
 self.addEventListener('install', (event) => {
