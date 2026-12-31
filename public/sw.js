@@ -1,5 +1,5 @@
-const APP_CACHE = 'arcana-app-v8';
-const CARDS_CACHE = 'arcana-cards-v3';
+const APP_CACHE = 'arcana-app-v9';
+const CARDS_CACHE = 'arcana-cards-v4';
 
 const CORE_PRECACHE = [
   './',
