@@ -18,6 +18,7 @@ import {
   X,
 } from 'lucide-react';
 import { SUIT_META, TAROT_CARD_MAP } from '../data/tarotDeck';
+import { getCardDeepProfile } from '../data/tarotDeepKnowledge';
 import { buildAIPrompt } from '../data/spreads';
 import { generateLocalDetailedReading } from '../utils/tarotInterpreter';
 import {
@@ -487,6 +488,22 @@ export const ReadingSummaryDrawer: React.FC<ReadingSummaryDrawerProps> = ({
                         <p className="mt-3 text-xs leading-relaxed text-[#a8afbe]">
                           {localReading.elementInsight}
                         </p>
+
+                        {localReading.patternSignals.length > 0 && (
+                          <div className="mt-3 border-t border-[#c8a96e]/14 pt-3">
+                            <div className="mb-1.5 text-[11px] font-medium text-[#e5cc9b]">
+                              牌阵共振信号
+                            </div>
+                            <ul className="space-y-1.5 text-xs leading-relaxed text-[#d7cfc1]">
+                              {localReading.patternSignals.map((sig, idx) => (
+                                <li key={idx} className="flex items-start gap-2">
+                                  <span className="mt-1.5 h-1.5 w-1.5 shrink-0 rounded-full bg-[#c8a96e]" />
+                                  <span>{sig}</span>
+                                </li>
+                              ))}
+                            </ul>
+                          </div>
+                        )}
                       </div>
 
                       {/* Cross-card Narrative Sections */}
@@ -517,6 +534,10 @@ export const ReadingSummaryDrawer: React.FC<ReadingSummaryDrawerProps> = ({
                             <li key={idx}>{tip}</li>
                           ))}
                         </ol>
+                        <div className="mt-3 border-t border-[#c8a96e]/14 pt-2.5 text-xs leading-relaxed text-[#c8c0b3]">
+                          <span className="font-medium text-[#e5cc9b]">自省之问：</span>
+                          「{localReading.reflectionQuestion}」
+                        </div>
                       </div>
 
                       {/* Quick bridge to DeepSeek AI */}
@@ -741,7 +762,7 @@ export const ReadingSummaryDrawer: React.FC<ReadingSummaryDrawerProps> = ({
 
                         {drawn.isRevealed ? (
                           <>
-                            <div className="mt-1.5 flex items-baseline gap-2">
+                            <div className="mt-1.5 flex flex-wrap items-baseline gap-x-2 gap-y-0.5">
                               <span style={{ color: suitMeta.accent }} className="text-sm">
                                 {suitMeta.symbol}
                               </span>
@@ -751,6 +772,11 @@ export const ReadingSummaryDrawer: React.FC<ReadingSummaryDrawerProps> = ({
                               <span className="font-serif-display text-xs text-[#9aa0ad]">
                                 {card.nameEn}
                               </span>
+                              {getCardDeepProfile(card.id)?.archetype && (
+                                <span className="text-[11px] text-[#7f8798]">
+                                  · {getCardDeepProfile(card.id)?.archetype}
+                                </span>
+                              )}
                             </div>
                             <div className="mt-1.5 text-xs text-[#c8c0b3]">{keywords.join(' · ')}</div>
                             <p className="mt-1.5 text-xs leading-relaxed text-[#9aa0ad]">{meaning}</p>

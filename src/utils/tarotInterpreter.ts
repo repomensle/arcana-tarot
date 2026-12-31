@@ -1,5 +1,6 @@
 import { SUIT_META } from '../data/tarotDeck';
-import type { DrawnCard, ElementType, SpreadConfig, TarotCard } from '../types/tarot';
+import { getCardDeepProfile } from '../data/tarotDeepKnowledge';
+import type { DrawnCard, ElementType, SpreadConfig, SuitType, TarotCard } from '../types/tarot';
 
 export type QuestionTopic = 'love' | 'career' | 'finance' | 'decision' | 'growth';
 
@@ -26,8 +27,10 @@ export interface LocalDetailedReading {
   totalCount: number;
   elements: ElementStat[];
   elementInsight: string;
+  patternSignals: string[];
   sections: SpreadSynthesisSection[];
   actionAdvice: string[];
+  reflectionQuestion: string;
 }
 
 const TOPIC_META: Record<
@@ -94,6 +97,38 @@ function cardPhrase(drawn: DrawnCard, card: TarotCard): string {
 function cardMeaning(drawn: DrawnCard, card: TarotCard): string {
   return drawn.isReversed ? card.meaningReversed : card.meaningUpright;
 }
+
+function cardDeepInsight(drawn: DrawnCard, card: TarotCard, topic: QuestionTopic): string {
+  const profile = getCardDeepProfile(card.id);
+  const orient = drawn.isReversed ? 'reversed' : 'upright';
+  if (!profile) return cardMeaning(drawn, card);
+
+  const base = orient === 'reversed' ? profile.deepReversed : profile.deepUpright;
+  if (topic === 'love' || topic === 'career' || topic === 'finance') {
+    return `${base} ${profile[topic][orient]}`;
+  }
+  return base;
+}
+
+const RANK_THEME_MAP: Record<string, string> = {
+  A: '新周期起点与纯粹潜能涌现',
+  II: '二元权衡、合作关系或微妙平衡',
+  III: '阶段扩张、团队协作或初步显现',
+  IV: '稳固结构、暂停休整或边界搭建',
+  V: '冲突磨合、失落考验或打破惯性',
+  VI: '能量流动、渡过难关或施受平衡',
+  VII: '中途考验、策略评估与方向校准',
+  VIII: '专注突破、打破设限或加速推进',
+  IX: '阶段成熟、独立韧性或临近收尾',
+  X: '周期闭环、极致过载或蜕变重启',
+};
+
+const SUIT_FOCUS_MAP: Record<Exclude<SuitType, 'major'>, string> = {
+  wands: '行动力、热情与外部推进',
+  cups: '情感流动、人际共鸣与直觉',
+  swords: '理性思辨、沟通博弈与心理内耗',
+  pentacles: '现实基础、财务资源与长期落地',
+};
 
 export function generateLocalDetailedReading(
   question: string,
@@ -170,6 +205,22 @@ export function generateLocalDetailedReading(
   const missingMinorElements = (['fire', 'water', 'air', 'earth'] as ElementType[]).filter(
     (e) => elemCounts[e] === 0,
   );
+  const dignityNotes: string[] = [];
+  if (totalCount >= 2) {
+    if (elemCounts.fire > 0 && elemCounts.air > 0) {
+      dignityNotes.push('火与风互助：想法与行动力彼此催化，推进速度较快，但需防操之过急或光说不练');
+    }
+    if (elemCounts.water > 0 && elemCounts.earth > 0) {
+      dignityNotes.push('水与土相生：情感意愿与现实条件彼此滋养，适合稳步沉淀、踏实经营');
+    }
+    if (elemCounts.fire > 0 && elemCounts.water > 0) {
+      dignityNotes.push('火与水张力：想冲锋的热情与顾虑重重的情绪并存，容易出现内耗拉扯，宜先稳情绪再发力');
+    }
+    if (elemCounts.air > 0 && elemCounts.earth > 0) {
+      dignityNotes.push('风与土摩擦：理想构想与现实成本互相校准，切忌纸上谈兵或过度保守僵化');
+    }
+  }
+
   const elementInsight =
     totalCount <= 1
       ? `主元素为「${ELEMENT_INFO[dominantElem].label}」，强调${ELEMENT_INFO[dominantElem].trait}。`
@@ -177,7 +228,53 @@ export function generateLocalDetailedReading(
           missingMinorElements.length > 0 && missingMinorElements.length < 4
             ? `相对稀缺的是${missingMinorElements.map((e) => ELEMENT_INFO[e].label.split(' · ')[0]).join('、')}元素，提醒你在推进时别忽略对应维度的平衡。`
             : '各元素分布较为均衡，感性、理性与落地能力可以彼此呼应。'
-        }`;
+        }${dignityNotes.length > 0 ? ` 元素互动上，${dignityNotes.slice(0, 2).join('；')}。` : ''}`;
+
+  // Pattern signals: repeated numbers, court card cluster, suit concentration
+  const patternSignals: string[] = [];
+  if (totalCount >= 2) {
+    const rankCounts = new Map<string, number>();
+    const suitCounts: Record<Exclude<SuitType, 'major'>, number> = {
+      wands: 0,
+      cups: 0,
+      swords: 0,
+      pentacles: 0,
+    };
+    let courtCount = 0;
+
+    for (const d of sorted) {
+      const c = cardMap[d.cardId];
+      if (!c || c.arcana !== 'minor') continue;
+      suitCounts[c.suit as Exclude<SuitType, 'major'>] += 1;
+      if (['P', 'Kn', 'Q', 'K'].includes(c.romanOrRank)) {
+        courtCount += 1;
+      } else {
+        rankCounts.set(c.romanOrRank, (rankCounts.get(c.romanOrRank) ?? 0) + 1);
+      }
+    }
+
+    for (const [rank, count] of rankCounts.entries()) {
+      if (count >= 2) {
+        const theme = RANK_THEME_MAP[rank] ?? '阶段课题的反复强调';
+        patternSignals.push(`重复数字「${rank}」×${count}：局势正在反复围绕「${theme}」发声。`);
+      }
+    }
+
+    if (courtCount >= 2) {
+      patternSignals.push(
+        `宫廷牌共振（${courtCount} 张）：核心变量高度与「人」有关，涉及关键人物的态度、角色错位或人际博弈。`,
+      );
+    }
+
+    const suitThreshold = totalCount <= 3 ? 2 : 3;
+    for (const suit of ['wands', 'cups', 'swords', 'pentacles'] as Exclude<SuitType, 'major'>[]) {
+      if (suitCounts[suit] >= suitThreshold) {
+        patternSignals.push(
+          `${SUIT_META[suit].labelZh}牌集中（${suitCounts[suit]} 张）：整件事的主战场落在「${SUIT_FOCUS_MAP[suit]}」。`,
+        );
+      }
+    }
+  }
 
   // Spread-specific cross-card narrative synthesis
   const sections: SpreadSynthesisSection[] = [];
@@ -189,7 +286,7 @@ export function generateLocalDetailedReading(
     if (d0 && c0) {
       sections.push({
         title: '核心能量透视',
-        content: `单牌抽中${cardPhrase(d0, c0)}。${cardMeaning(d0, c0)} ${topicMeta.advicePrefix}，这张牌提醒你把注意力收束到最关键的一步，而不必被次要噪音分散精力。`,
+        content: `单牌抽中${cardPhrase(d0, c0)}。${cardDeepInsight(d0, c0, topic)} ${topicMeta.advicePrefix}，把注意力收束到最关键的一步，而不必被次要噪音分散精力。`,
       });
     }
   } else if (spread.id === 'three') {
@@ -203,13 +300,13 @@ export function generateLocalDetailedReading(
     if (d0 && c0 && d1 && c1) {
       sections.push({
         title: '从过去到当下：局势如何形成',
-        content: `前期的成因落在${cardPhrase(d0, c0)}（${cardMeaning(d0, c0)}）。这股铺垫直接将你推向当下的核心牌${cardPhrase(d1, c1)}——${cardMeaning(d1, c1)}`,
+        content: `前期的成因落在${cardPhrase(d0, c0)}——${cardDeepInsight(d0, c0, topic)} 这股铺垫直接将你推向当下的核心牌${cardPhrase(d1, c1)}：${cardDeepInsight(d1, c1, topic)}`,
       });
     }
     if (d1 && c1 && d2 && c2) {
       sections.push({
         title: '从现在到未来：趋势与关键转折',
-        content: `若顺着当下状态自然演进，未来牌位指向${cardPhrase(d2, c2)}：${cardMeaning(d2, c2)} 决定走向是否理想的关键，在于你是否妥善回应了当下「${c1.nameZh}」带来的核心课题。`,
+        content: `若顺着当下状态自然演进，未来牌位指向${cardPhrase(d2, c2)}。${cardDeepInsight(d2, c2, topic)} 决定走向是否理想的关键，在于你是否妥善回应了当下「${c1.nameZh}」带来的核心课题。`,
       });
     }
   } else if (spread.id === 'five') {
@@ -227,19 +324,19 @@ export function generateLocalDetailedReading(
     if (d0 && c0) {
       sections.push({
         title: '局势中心：当下真正的核心',
-        content: `核心位呈现${cardPhrase(d0, c0)}。${cardMeaning(d0, c0)}`,
+        content: `核心位呈现${cardPhrase(d0, c0)}。${cardDeepInsight(d0, c0, topic)}`,
       });
     }
     if (d1 && c1 && d2 && c2) {
       sections.push({
         title: '内外张力：内心诉求与外部变量',
-        content: `内在动因是${cardPhrase(d1, c1)}（${cardMeaning(d1, c1)}），而外部环境呈现${cardPhrase(d2, c2)}（${cardMeaning(d2, c2)}）。两者对比揭示了“你想推进的方式”与“外界实际反馈”之间的温差。`,
+        content: `内在动因是${cardPhrase(d1, c1)}：${cardMeaning(d1, c1)} 而外部环境呈现${cardPhrase(d2, c2)}：${cardDeepInsight(d2, c2, topic)} 两者对比揭示了“你想推进的方式”与“外界实际反馈”之间的温差。`,
       });
     }
     if (d3 && c3 && d4 && c4) {
       sections.push({
         title: '破局建议与潜在走向',
-        content: `行动建议位给出${cardPhrase(d3, c3)}：${cardMeaning(d3, c3)} 若能循此调整，潜在结果指向${cardPhrase(d4, c4)}——${cardMeaning(d4, c4)}`,
+        content: `行动建议位给出${cardPhrase(d3, c3)}：${cardDeepInsight(d3, c3, topic)} 若能循此调整，潜在结果指向${cardPhrase(d4, c4)}——${cardDeepInsight(d4, c4, topic)}`,
       });
     }
   } else if (spread.id === 'celtic') {
@@ -259,19 +356,19 @@ export function generateLocalDetailedReading(
     if (d0 && c0 && d1 && c1) {
       sections.push({
         title: '核心十字：主局与交叉阻力',
-        content: `现况核心落在${cardPhrase(d0, c0)}，横跨其上的挑战/催化是${cardPhrase(d1, c1)}。这意味着你在推进${topicMeta.label}时，必须先正面拆解「${c1.nameZh}」带来的张力。`,
+        content: `现况核心落在${cardPhrase(d0, c0)}（${cardDeepInsight(d0, c0, topic)}），横跨其上的挑战/催化是${cardPhrase(d1, c1)}（${cardMeaning(d1, c1)}）。这意味着你在推进${topicMeta.label}时，必须先正面拆解「${c1.nameZh}」带来的张力。`,
       });
     }
     if (d2 && c2 && d4 && c4) {
       sections.push({
         title: '纵轴脉络：潜意识根基 vs 显意识愿景',
-        content: `深层根基源自${cardPhrase(d2, c2)}，而你表层期待的目标是${cardPhrase(d4, c4)}。对齐内在底色与理想目标，能显著减少内耗。`,
+        content: `深层根基源自${cardPhrase(d2, c2)}（${cardMeaning(d2, c2)}），而你表层期待的目标是${cardPhrase(d4, c4)}（${cardMeaning(d4, c4)}）。对齐内在底色与理想目标，能显著减少内耗。`,
       });
     }
     if (d5 && c5 && d9 && c9) {
       sections.push({
         title: '近期演变与最终落点',
-        content: `近期趋势首先会显现${cardPhrase(d5, c5)}（${cardMeaning(d5, c5)}），经历权杖列自我与环境的磨合后，最终走向指向${cardPhrase(d9, c9)}：${cardMeaning(d9, c9)}`,
+        content: `近期趋势首先会显现${cardPhrase(d5, c5)}（${cardMeaning(d5, c5)}），经历权杖列自我与环境的磨合后，最终走向指向${cardPhrase(d9, c9)}：${cardDeepInsight(d9, c9, topic)}`,
       });
     }
   }
@@ -291,18 +388,26 @@ export function generateLocalDetailedReading(
     });
   }
 
-  // Actionable 3-point advice
+  // Actionable 3-point advice grounded in deep card profiles
   const advice: string[] = [];
   const lastDrawn = sorted[sorted.length - 1];
   const lastCard = lastDrawn ? cardMap[lastDrawn.cardId] : null;
   const adviceSlot = spread.id === 'five' ? bySlot.get(3) : dominantCard;
   const adviceCard = adviceSlot ? cardMap[adviceSlot.cardId] : null;
+  const adviceProfile = adviceCard ? getCardDeepProfile(adviceCard.id) : undefined;
+  const adviceOrient = adviceSlot?.isReversed ? 'reversed' : 'upright';
 
   if (adviceSlot && adviceCard) {
-    const firstKw = (adviceSlot.isReversed ? adviceCard.keywordsReversed : adviceCard.keywordsUpright)[0];
-    advice.push(
-      `${topicMeta.advicePrefix}，先围绕「${adviceCard.nameZh}（${adviceSlot.isReversed ? '逆位' : '正位'}）」的关键词「${firstKw}」做一次现实校准：优先处理最核心的一件事，避免多线消耗。`,
-    );
+    if (adviceProfile) {
+      advice.push(
+        `关键行动（源自「${adviceCard.nameZh} · ${adviceSlot.isReversed ? '逆位' : '正位'}」）：${adviceProfile.advice[adviceOrient]}`,
+      );
+    } else {
+      const firstKw = (adviceSlot.isReversed ? adviceCard.keywordsReversed : adviceCard.keywordsUpright)[0];
+      advice.push(
+        `${topicMeta.advicePrefix}，先围绕「${adviceCard.nameZh}（${adviceSlot.isReversed ? '逆位' : '正位'}）」的关键词「${firstKw}」做一次现实校准：优先处理最核心的一件事，避免多线消耗。`,
+      );
+    }
   }
 
   if (reversedCount > 0) {
@@ -313,20 +418,32 @@ export function generateLocalDetailedReading(
       .filter(Boolean)
       .join('、');
     advice.push(
-      `留意逆位牌（${revNames}）暴露出的潜在卡点：先向内梳理未说清的顾虑或节奏偏差，把阻塞疏通后再做不可逆的决定。`,
+      `疏通卡点（留意逆位牌 ${revNames}）：先向内梳理未说清的顾虑或节奏偏差，把阻塞疏通后再做不可逆的决定。`,
     );
   } else {
     advice.push(
-      `当前牌面流畅度较好，建议设定一个 7–14 天内可验证的小行动节点，用实际反馈巩固当下顺势。`,
+      `顺势放大势能：当前牌面流动顺畅，建议设定一个 7–14 天内可验证的小行动节点，用实际反馈巩固当下推进节奏。`,
     );
   }
 
   if (lastDrawn && lastCard) {
+    const lastProfile = getCardDeepProfile(lastCard.id);
+    const lastOrient = lastDrawn.isReversed ? 'reversed' : 'upright';
     const suitLabel = SUIT_META[lastCard.suit].elementZh;
-    advice.push(
-      `以终局牌「${lastCard.nameZh}（${suitLabel}）」为风向标，保持开放复盘；如需结合具体细节做深度追问，可切换上方「DeepSeek AI」获取更细致的个性化长文解析。`,
-    );
+    if (lastProfile && lastDrawn.slotIndex !== adviceSlot?.slotIndex) {
+      advice.push(
+        `终局校准（${lastCard.nameZh} · ${suitLabel}）：${lastProfile.advice[lastOrient]}`,
+      );
+    } else {
+      advice.push(
+        `以终局牌「${lastCard.nameZh}（${suitLabel}）」为风向标保持阶段复盘；如需一次性获得更贴合细节的长文综合解析，可切换上方「DeepSeek AI」。`,
+      );
+    }
   }
+
+  const reflectionQuestion =
+    adviceProfile?.reflection[adviceOrient] ??
+    '剥离外界声音后，你此刻最想诚实面对的那个核心需求是什么？';
 
   return {
     topic,
@@ -338,7 +455,9 @@ export function generateLocalDetailedReading(
     totalCount,
     elements,
     elementInsight,
+    patternSignals,
     sections,
     actionAdvice: advice,
+    reflectionQuestion,
   };
 }

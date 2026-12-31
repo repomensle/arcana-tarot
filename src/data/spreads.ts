@@ -1,4 +1,5 @@
 import type { DrawnCard, SpreadConfig, SpreadId, TarotCard } from '../types/tarot';
+import { getCardDeepProfile } from './tarotDeepKnowledge';
 
 export const SPREADS: SpreadConfig[] = [
   {
@@ -228,17 +229,23 @@ export function buildAIPrompt(
     if (!slot || !card) continue;
     const orientation = drawn.isReversed ? '逆位' : '正位';
     const keywords = (drawn.isReversed ? card.keywordsReversed : card.keywordsUpright).join(' / ');
+    const profile = getCardDeepProfile(card.id);
+    const meta = profile ? `（${profile.astrology} · ${profile.archetype}）` : '';
+    const depth = profile
+      ? ` — 机制：${drawn.isReversed ? profile.deepReversed : profile.deepUpright}`
+      : '';
     lines.push(
-      `${drawn.slotIndex + 1}. **${slot.label}**（${slot.description}）：【${card.nameZh} · ${card.nameEn}】（${orientation}）— 关键词：${keywords}`,
+      `${drawn.slotIndex + 1}. **${slot.label}**（${slot.description}）：【${card.nameZh} · ${card.nameEn}】${orientation}${meta} — 关键词：${keywords}${depth}`,
     );
   }
 
   lines.push(
     '',
-    '### 解读期望',
-    '1. 先提炼整组牌的整体能量基调与元素分布。',
-    '2. 按牌位逐一解析，并重点串联牌与牌之间的呼应或张力。',
-    '3. 最后给出 2–3 条务实、可落地的行动或心态建议。',
+    '### 解读期望（请一次性给出完整透彻的答案）',
+    '1. 先直白给出核心结论，正面回应用户问题，不要模棱两可。',
+    '2. 提炼牌阵能量、大小牌比例、元素互助/张力及重复数字或宫廷牌信号。',
+    '3. 结合牌面象征与正逆位心理机制逐位解析，重点串联牌与牌之间的因果联动。',
+    '4. 结尾给出 3 条具体、可立刻落地的行动步骤，以及 1 个直击核心的自省之问。',
   );
 
   return lines.join('\n');

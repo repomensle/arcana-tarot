@@ -661,6 +661,7 @@ export const App: React.FC = () => {
 
       {/* Modals & Drawers */}
       <CardDetailModal
+        question={question}
         spread={spread}
         drawnCards={drawnCards}
         activeSlotIndex={inspectSlotIndex}
