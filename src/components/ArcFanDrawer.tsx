@@ -1,4 +1,4 @@
-import React, { useCallback, useEffect, useRef, useState } from 'react';
+import React, { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { TarotCardBack } from './TarotCardFace';
 import { clamp, rubberband } from '../utils/physics';
 import { soundEngine } from '../utils/soundEngine';
@@ -29,10 +29,11 @@ interface ActivePull {
 }
 
 /**
- * Tactile circular-arc card fan built on Pointer Events + rAF spring/momentum loop:
- * - Drag left/right or mouse wheel to scrub across up to 78 cards with inertia & rubber-banding
- * - Hover / scrub lifts cards smoothly along radial normal
- * - Pull UP on any card for 1:1 direct extraction into the spread (or quick click/tap to draw)
+ * 120fps direct-DOM tactile circular-arc card fan:
+ * - Updates card transforms & scrub thumb directly in pointermove & rAF (zero per-frame React re-renders,
+ *   zero CSS transition fighting during pan or momentum coast!)
+ * - Strict 1:1 same-direction finger tracking (drag right -> fan glides right; drag left -> fan glides left)
+ * - Deliberate upward pull extracts a card 1:1 into the spread (or quick tap/click to draw)
  */
 export const ArcFanDrawer: React.FC<ArcFanDrawerProps> = ({
   remainingCardIds,
@@ -43,22 +44,31 @@ export const ArcFanDrawer: React.FC<ArcFanDrawerProps> = ({
   onPullIntensityChange,
 }) => {
   const containerRef = useRef<HTMLDivElement>(null);
+  const scrubThumbRef = useRef<HTMLDivElement>(null);
+  const cardNodeMapRef = useRef<Map<number, HTMLDivElement>>(new Map());
+
   const [viewportWidth, setViewportWidth] = useState<number>(() =>
     typeof window !== 'undefined' ? window.innerWidth : 1024,
   );
 
-  // Continuous physics state stored in refs for 60/120fps rAF updates
+  // Continuous physics state in refs for zero-jank 60/120fps updates
   const scrollPosRef = useRef<number>((remainingCardIds.length - 1) / 2);
   const velocityRef = useRef<number>(0); // cards per second
   const isPanningRef = useRef<boolean>(false);
+  const isCoastingRef = useRef<boolean>(false);
   const rafRef = useRef<number | null>(null);
   const lastFrameRef = useRef<number>(0);
   const lastTickIndexRef = useRef<number>(Math.round(scrollPosRef.current));
 
-  const [renderScroll, setRenderScroll] = useState<number>(scrollPosRef.current);
+  // React state only updates when the integer window center shifts, hover changes, or a pull starts/stops
+  const [windowCenter, setWindowCenter] = useState<number>(() => Math.round(scrollPosRef.current));
   const [hoveredCardId, setHoveredCardId] = useState<number | null>(null);
-  const [activePull, setActivePull] = useState<ActivePull | null>(null);
-  const [isPanning, setIsPanning] = useState<boolean>(false);
+  const [activePullId, setActivePullId] = useState<number | null>(null);
+
+  const hoveredIdRef = useRef<number | null>(null);
+  const activePullRef = useRef<ActivePull | null>(null);
+  const remainingRef = useRef<number[]>(remainingCardIds);
+  remainingRef.current = remainingCardIds;
 
   // Pointer gesture tracking
   const gestureRef = useRef<{
@@ -81,13 +91,87 @@ export const ArcFanDrawer: React.FC<ArcFanDrawerProps> = ({
 
   const maxIndex = Math.max(0, remainingCardIds.length - 1);
 
+  const isMobile = viewportWidth < 640;
+  const cardWidth = isMobile ? 92 : viewportWidth < 1024 ? 114 : 130;
+  const pxPerCard = isMobile ? 28 : viewportWidth < 1024 ? 36 : 40;
+  const angleStepDeg = isMobile ? 2.8 : 2.5;
+  const arcDropFactor = isMobile ? 1.45 : 1.35;
+  const visibleRadius = isMobile ? 9 : 14;
+
+  // Apply transforms directly to mounted card DOM nodes with zero React re-render overhead
+  const applyTransformsToDOM = useCallback(() => {
+    const pos = scrollPosRef.current;
+    const ids = remainingRef.current;
+    const maxIdx = Math.max(0, ids.length - 1);
+    const pull = activePullRef.current;
+    const hoverId = hoveredIdRef.current;
+    const moving = isPanningRef.current || isCoastingRef.current;
+
+    // Update scrub thumb position directly
+    if (scrubThumbRef.current) {
+      const ratio = maxIdx > 0 ? clamp(pos / maxIdx, 0, 1) : 0.5;
+      scrubThumbRef.current.style.left = `${ratio * 75}%`;
+    }
+
+    const cIdx = Math.round(clamp(pos, 0, maxIdx));
+    const sIdx = Math.max(0, cIdx - visibleRadius);
+    const eIdx = Math.min(maxIdx, cIdx + visibleRadius);
+
+    for (let idx = sIdx; idx <= eIdx; idx++) {
+      const cardId = ids[idx];
+      const el = cardNodeMapRef.current.get(cardId);
+      if (!el) continue;
+
+      const offset = idx - pos;
+      const absOffset = Math.abs(offset);
+
+      const baseX = offset * pxPerCard;
+      const baseY = absOffset * absOffset * arcDropFactor;
+      const baseRot = offset * angleStepDeg;
+
+      const isPullingThis = pull?.cardId === cardId;
+      const isHovered = !moving && !pull && hoverId === cardId;
+
+      const hoverLift = isHovered ? -22 : 0;
+      const hoverRad = (baseRot * Math.PI) / 180;
+      const liftX = isHovered ? Math.sin(hoverRad) * 12 : 0;
+
+      const x = baseX + liftX + (isPullingThis ? pull.dx : 0);
+      const y = baseY + hoverLift + (isPullingThis ? pull.dy : 0);
+      const rotate = isPullingThis ? pull.rotate : baseRot;
+      const scale = isPullingThis
+        ? 1.1 + pull.progress * 0.06
+        : isHovered
+          ? 1.06
+          : 1 - Math.min(0.11, absOffset * 0.008);
+
+      const edgeFade = clamp(1 - Math.max(0, absOffset - (visibleRadius - 2.6)) / 2.6, 0, 1);
+
+      // Never run CSS transform transitions while dragging, coasting, or pulling (eliminates all stutter!)
+      el.style.transition =
+        moving || isPullingThis
+          ? 'none'
+          : 'transform 180ms cubic-bezier(0.22, 1, 0.36, 1), opacity 140ms ease';
+      el.style.transform = `translate3d(${x.toFixed(2)}px, ${y.toFixed(2)}px, 0) rotate(${rotate.toFixed(2)}deg) scale(${scale.toFixed(3)})`;
+      el.style.opacity = edgeFade.toFixed(3);
+      el.style.zIndex = String(isPullingThis ? 200 : isHovered ? 120 : 60 - Math.round(absOffset));
+    }
+
+    setWindowCenter((prev) => (prev === cIdx ? prev : cIdx));
+  }, [angleStepDeg, arcDropFactor, pxPerCard, visibleRadius]);
+
   // Keep scroll inside valid range when cards are drawn
   useEffect(() => {
     if (scrollPosRef.current > maxIndex) {
       scrollPosRef.current = maxIndex;
-      setRenderScroll(maxIndex);
     }
-  }, [maxIndex]);
+    applyTransformsToDOM();
+  }, [maxIndex, remainingCardIds, applyTransformsToDOM]);
+
+  // Re-apply DOM transforms right after new cards enter the mounted slice or hover/pull changes
+  useLayoutEffect(() => {
+    applyTransformsToDOM();
+  }, [windowCenter, hoveredCardId, activePullId, viewportWidth, applyTransformsToDOM]);
 
   useEffect(() => {
     const onResize = () => setViewportWidth(window.innerWidth);
@@ -95,17 +179,10 @@ export const ArcFanDrawer: React.FC<ArcFanDrawerProps> = ({
     return () => window.removeEventListener('resize', onResize);
   }, []);
 
-  const isMobile = viewportWidth < 640;
-  const cardWidth = isMobile ? 92 : viewportWidth < 1024 ? 114 : 130;
-  // Horizontal spacing per card unit in arc
-  const pxPerCard = isMobile ? 28 : viewportWidth < 1024 ? 36 : 40;
-  const angleStepDeg = isMobile ? 3.1 : 2.7;
-  const arcDropFactor = isMobile ? 2.1 : 1.75;
-  const visibleRadius = isMobile ? 10 : 15;
-
-  // Physics animation loop (momentum decay + soft spring back from rubber-banded boundaries)
+  // 120fps physics animation loop (momentum decay + soft spring back from rubber-banded boundaries)
   const ensureLoop = useCallback(() => {
     if (rafRef.current !== null) return;
+    isCoastingRef.current = true;
     lastFrameRef.current = performance.now();
 
     const step = (now: number) => {
@@ -114,56 +191,57 @@ export const ArcFanDrawer: React.FC<ArcFanDrawerProps> = ({
 
       let pos = scrollPosRef.current;
       let vel = velocityRef.current;
+      const maxIdx = Math.max(0, remainingRef.current.length - 1);
 
       if (!isPanningRef.current) {
-        // Integrate momentum
         pos += vel * dt;
-        // Exponential decay (feels like iOS scroll deceleration)
-        const decay = Math.pow(0.9935, dt * 1000);
+        // Native iOS scroll deceleration curve
+        const decay = Math.pow(0.9932, dt * 1000);
         vel *= decay;
 
-        // Soft spring return if past boundaries
         if (pos < 0) {
           const overshoot = pos;
-          vel += (-overshoot * 95 - vel * 14) * dt;
-          if (Math.abs(overshoot) < 0.005 && Math.abs(vel) < 0.05) {
+          vel += (-overshoot * 110 - vel * 15) * dt;
+          if (Math.abs(overshoot) < 0.004 && Math.abs(vel) < 0.04) {
             pos = 0;
             vel = 0;
           }
-        } else if (pos > maxIndex) {
-          const overshoot = pos - maxIndex;
-          vel += (-overshoot * 95 - vel * 14) * dt;
-          if (Math.abs(overshoot) < 0.005 && Math.abs(vel) < 0.05) {
-            pos = maxIndex;
+        } else if (pos > maxIdx) {
+          const overshoot = pos - maxIdx;
+          vel += (-overshoot * 110 - vel * 15) * dt;
+          if (Math.abs(overshoot) < 0.004 && Math.abs(vel) < 0.04) {
+            pos = maxIdx;
             vel = 0;
           }
-        } else if (Math.abs(vel) < 0.04) {
+        } else if (Math.abs(vel) < 0.05) {
           vel = 0;
         }
 
         scrollPosRef.current = pos;
         velocityRef.current = vel;
-        setRenderScroll(pos);
 
-        // Crisp cardstock tick when passing card indices during momentum glide
-        const nearest = clamp(Math.round(pos), 0, maxIndex);
-        if (nearest !== lastTickIndexRef.current && Math.abs(vel) > 0.9) {
+        const nearest = clamp(Math.round(pos), 0, maxIdx);
+        if (nearest !== lastTickIndexRef.current && Math.abs(vel) > 0.85) {
           lastTickIndexRef.current = nearest;
           soundEngine.playFanTick(Math.min(1.15, Math.max(0.45, Math.abs(vel) / 22)));
         }
 
-        if (vel !== 0 || pos < 0 || pos > maxIndex) {
+        if (vel !== 0 || pos < 0 || pos > maxIdx) {
+          applyTransformsToDOM();
           rafRef.current = requestAnimationFrame(step);
         } else {
+          isCoastingRef.current = false;
           rafRef.current = null;
+          applyTransformsToDOM();
         }
       } else {
+        isCoastingRef.current = false;
         rafRef.current = null;
       }
     };
 
     rafRef.current = requestAnimationFrame(step);
-  }, [maxIndex]);
+  }, [applyTransformsToDOM]);
 
   useEffect(() => {
     return () => {
@@ -187,8 +265,8 @@ export const ArcFanDrawer: React.FC<ArcFanDrawerProps> = ({
       scrollPosRef.current = nextRaw;
     }
 
-    velocityRef.current = clamp(deltaCards * 14, -42, 42);
-    setRenderScroll(scrollPosRef.current);
+    velocityRef.current = clamp(deltaCards * 14, -40, 40);
+    applyTransformsToDOM();
 
     const nearest = clamp(Math.round(scrollPosRef.current), 0, maxIndex);
     if (nearest !== lastTickIndexRef.current) {
@@ -205,8 +283,13 @@ export const ArcFanDrawer: React.FC<ArcFanDrawerProps> = ({
     soundEngine.unlock();
 
     containerRef.current.setPointerCapture(e.pointerId);
-    // Interrupt any running momentum immediately (Apple interruptibility principle)
+    // Interrupt momentum immediately (Apple interruptibility)
+    if (rafRef.current !== null) {
+      cancelAnimationFrame(rafRef.current);
+      rafRef.current = null;
+    }
     velocityRef.current = 0;
+    isCoastingRef.current = false;
     isPanningRef.current = false;
 
     const now = performance.now();
@@ -220,7 +303,8 @@ export const ArcFanDrawer: React.FC<ArcFanDrawerProps> = ({
       samples: [{ x: e.clientX, y: e.clientY, t: now }],
     };
 
-    if (cardId !== null) {
+    if (cardId !== null && e.pointerType === 'mouse') {
+      hoveredIdRef.current = cardId;
       setHoveredCardId(cardId);
     }
   };
@@ -231,8 +315,7 @@ export const ArcFanDrawer: React.FC<ArcFanDrawerProps> = ({
 
     const now = performance.now();
     g.samples.push({ x: e.clientX, y: e.clientY, t: now });
-    // Keep last ~90ms for responsive release velocity
-    while (g.samples.length > 2 && now - g.samples[0].t > 95) {
+    while (g.samples.length > 2 && now - g.samples[0].t > 75) {
       g.samples.shift();
     }
 
@@ -240,22 +323,31 @@ export const ArcFanDrawer: React.FC<ArcFanDrawerProps> = ({
     const dy = e.clientY - g.startY;
     const dist = Math.hypot(dx, dy);
 
-    // 10px hysteresis before committing gesture direction
+    // Clear hysteresis: require deliberate steep upward pull to avoid hijacking horizontal fan swipes
     if (g.mode === 'pending') {
-      if (dist < 9) return;
-      if (g.targetCardId !== null && dy < -8 && Math.abs(dy) > Math.abs(dx) * 1.05) {
+      if (dist < 8) return;
+      if (g.targetCardId !== null && dy < -14 && Math.abs(dy) > Math.abs(dx) * 1.55) {
         g.mode = 'pull';
+        hoveredIdRef.current = null;
+        setHoveredCardId(null);
+        setActivePullId(g.targetCardId);
         soundEngine.playPullCard();
       } else {
         g.mode = 'pan';
         isPanningRef.current = true;
-        setIsPanning(true);
-        soundEngine.playFanTick(0.75);
+        hoveredIdRef.current = null;
+        setHoveredCardId(null);
+        // Re-anchor startX at gesture lock so there is zero jump on the first pan frame
+        g.startX = e.clientX;
+        g.startScroll = scrollPosRef.current;
+        soundEngine.playFanTick(0.7);
       }
     }
 
     if (g.mode === 'pan') {
-      const rawPos = g.startScroll - dx / pxPerCard;
+      // Exact 1:1 same-direction tracking: moving finger RIGHT (+dx) moves cards RIGHT (+offset)
+      const panDx = e.clientX - g.startX;
+      const rawPos = g.startScroll - panDx / pxPerCard;
       let bounded = rawPos;
       if (rawPos < 0) {
         bounded = -rubberband(-rawPos, 5.5);
@@ -263,7 +355,7 @@ export const ArcFanDrawer: React.FC<ArcFanDrawerProps> = ({
         bounded = maxIndex + rubberband(rawPos - maxIndex, 5.5);
       }
       scrollPosRef.current = bounded;
-      setRenderScroll(bounded);
+      applyTransformsToDOM();
 
       const nearest = clamp(Math.round(bounded), 0, maxIndex);
       if (nearest !== lastTickIndexRef.current) {
@@ -281,13 +373,14 @@ export const ArcFanDrawer: React.FC<ArcFanDrawerProps> = ({
       const vx = (latest.x - prev.x) / dtSec;
       const progress = clamp(-dy / 96, 0, 1);
 
-      setActivePull({
+      activePullRef.current = {
         cardId: g.targetCardId,
         dx: dx * 0.85,
-        dy: Math.min(28, dy),
-        rotate: clamp(vx * 0.014, -18, 18),
+        dy: Math.min(24, dy),
+        rotate: clamp(vx * 0.012, -16, 16),
         progress,
-      });
+      };
+      applyTransformsToDOM();
       onPullIntensityChange?.(progress);
     }
   };
@@ -303,14 +396,16 @@ export const ArcFanDrawer: React.FC<ArcFanDrawerProps> = ({
     const vy = (latest.y - first.y) / dtSec; // px/s
     const dy = e.clientY - g.startY;
 
+    activePullRef.current = null;
+    setActivePullId(null);
+    onPullIntensityChange?.(0);
+
     if (!cancelled) {
       if (g.mode === 'pending' && g.targetCardId !== null) {
-        // Quick tap/click -> draw immediately
         soundEngine.playDraw();
         onDrawCard(g.targetCardId, { x: e.clientX, y: e.clientY, rotate: 0 });
       } else if (g.mode === 'pull' && g.targetCardId !== null) {
-        // Commit if pulled past threshold OR flicked upward with momentum
-        if (dy < -72 || vy < -420) {
+        if (dy < -70 || vy < -420) {
           soundEngine.playDraw();
           onDrawCard(g.targetCardId, {
             x: e.clientX,
@@ -318,22 +413,24 @@ export const ArcFanDrawer: React.FC<ArcFanDrawerProps> = ({
             rotate: clamp(vx * 0.012, -16, 16),
           });
         } else {
-          soundEngine.playBrush(0.35);
+          soundEngine.playBrush(0.4);
+          applyTransformsToDOM();
         }
       } else if (g.mode === 'pan') {
         isPanningRef.current = false;
-        // Hand off release velocity in card-units/sec
-        velocityRef.current = clamp(-vx / pxPerCard, -55, 55);
-        ensureLoop();
+        // Same-direction momentum handoff
+        velocityRef.current = Math.abs(vx) > 28 ? clamp(-vx / pxPerCard, -52, 52) : 0;
+        if (velocityRef.current !== 0 || scrollPosRef.current < 0 || scrollPosRef.current > maxIndex) {
+          ensureLoop();
+        } else {
+          applyTransformsToDOM();
+        }
       }
     } else {
       isPanningRef.current = false;
       ensureLoop();
     }
 
-    setActivePull(null);
-    setIsPanning(false);
-    onPullIntensityChange?.(0);
     gestureRef.current = {
       mode: 'none',
       pointerId: null,
@@ -345,20 +442,19 @@ export const ArcFanDrawer: React.FC<ArcFanDrawerProps> = ({
     };
   };
 
-  // Compute visible slice around current scroll center for effortless 60fps with 78 cards
-  const centerIdx = Math.round(clamp(renderScroll, 0, maxIndex));
-  const startIdx = Math.max(0, centerIdx - visibleRadius);
-  const endIdx = Math.min(maxIndex, centerIdx + visibleRadius);
-
+  // Visible slice around current integer window center
+  const startIdx = Math.max(0, windowCenter - visibleRadius);
+  const endIdx = Math.min(maxIndex, windowCenter + visibleRadius);
   const visibleIndices: number[] = [];
   for (let i = startIdx; i <= endIdx; i++) {
     visibleIndices.push(i);
   }
 
-  const scrollRatio = maxIndex > 0 ? clamp(renderScroll / maxIndex, 0, 1) : 0.5;
-
   return (
-    <div className="relative flex w-full flex-col items-center select-none">
+    <div
+      onContextMenu={(e) => e.preventDefault()}
+      className="no-callout relative flex w-full flex-col items-center select-none"
+    >
       {/* Subtle prompt line above the fan */}
       <div className="mb-1 flex items-center gap-2.5 text-xs text-[#b9b2a4]">
         <span className="h-1.5 w-1.5 rounded-full bg-[#c8a96e]" />
@@ -376,7 +472,6 @@ export const ArcFanDrawer: React.FC<ArcFanDrawerProps> = ({
         ref={containerRef}
         onWheel={handleWheel}
         onPointerDown={(e) => {
-          // Allow dragging anywhere on empty fan background to pan
           if (e.target === containerRef.current) {
             handlePointerDown(e, null);
           }
@@ -384,49 +479,39 @@ export const ArcFanDrawer: React.FC<ArcFanDrawerProps> = ({
         onPointerMove={handlePointerMove}
         onPointerUp={(e) => finishGesture(e, false)}
         onPointerCancel={(e) => finishGesture(e, true)}
-        className="relative h-[192px] w-full touch-none overflow-visible cursor-grab active:cursor-grabbing sm:h-[240px]"
+        className="relative h-[184px] w-full touch-none overflow-x-clip overflow-y-visible cursor-grab active:cursor-grabbing sm:h-[228px]"
       >
         {visibleIndices.map((idx) => {
           const cardId = remainingCardIds[idx];
-          const offset = idx - renderScroll;
-          const absOffset = Math.abs(offset);
-
-          // Arc geometry
-          const baseX = offset * pxPerCard;
-          const baseY = absOffset * absOffset * arcDropFactor;
-          const baseRot = offset * angleStepDeg;
-
-          const isPullingThis = activePull?.cardId === cardId;
-          const isHovered = hoveredCardId === cardId && !activePull;
-
-          // Hover lifts card smoothly along its radial angle
-          const hoverLift = isHovered ? -24 : 0;
-          const hoverRad = (baseRot * Math.PI) / 180;
-          const liftX = isHovered ? Math.sin(hoverRad) * 14 : 0;
-
-          const x = baseX + liftX + (isPullingThis ? activePull.dx : 0);
-          const y = baseY + hoverLift + (isPullingThis ? activePull.dy : 0);
-          const rotate = isPullingThis ? activePull.rotate : baseRot;
-          const scale = isPullingThis
-            ? 1.12 + activePull.progress * 0.06
-            : isHovered
-              ? 1.07
-              : 1 - Math.min(0.12, absOffset * 0.008);
-
-          // Fade smoothly at outer edges of visible window
-          const edgeFade = clamp(1 - Math.max(0, absOffset - (visibleRadius - 3)) / 3, 0, 1);
+          const isPullingThis = activePullId === cardId;
+          const isHovered = hoveredCardId === cardId && !activePullId;
 
           return (
             <div
               key={cardId}
-              onPointerEnter={() => {
-                if (!activePull && gestureRef.current.mode === 'none') {
+              ref={(node) => {
+                if (node) {
+                  cardNodeMapRef.current.set(cardId, node);
+                } else {
+                  cardNodeMapRef.current.delete(cardId);
+                }
+              }}
+              onPointerEnter={(e) => {
+                if (
+                  e.pointerType === 'mouse' &&
+                  !activePullRef.current &&
+                  gestureRef.current.mode === 'none'
+                ) {
+                  hoveredIdRef.current = cardId;
                   setHoveredCardId(cardId);
                   soundEngine.playBrush(0.45);
                 }
               }}
               onPointerLeave={() => {
-                if (hoveredCardId === cardId) setHoveredCardId(null);
+                if (hoveredIdRef.current === cardId) {
+                  hoveredIdRef.current = null;
+                  setHoveredCardId(null);
+                }
               }}
               onPointerDown={(e) => {
                 e.stopPropagation();
@@ -435,21 +520,13 @@ export const ArcFanDrawer: React.FC<ArcFanDrawerProps> = ({
               style={{
                 width: `${cardWidth}px`,
                 left: '50%',
-                top: isMobile ? '22px' : '26px',
+                top: isMobile ? '14px' : '18px',
                 marginLeft: `-${cardWidth / 2}px`,
-                zIndex: isPullingThis ? 200 : isHovered ? 120 : 60 - Math.round(absOffset),
-                opacity: edgeFade,
-                transform: `translate3d(${x}px, ${y}px, 0) rotate(${rotate}deg) scale(${scale})`,
-                transition: isPullingThis
-                  ? 'none'
-                  : isPanning
-                    ? 'opacity 120ms ease'
-                    : 'transform 220ms cubic-bezier(0.22, 1, 0.36, 1), opacity 160ms ease',
               }}
               className="absolute cursor-pointer will-change-transform"
             >
               <div
-                className={`rounded-[12px] transition-shadow duration-200 ${
+                className={`tarot-card-radius transition-shadow duration-150 ${
                   isPullingThis
                     ? 'ring-2 ring-[#e5cc9b] shadow-[0_18px_34px_-10px_rgba(4,7,14,0.52),0_0_24px_rgba(200,169,110,0.28)]'
                     : isHovered
@@ -464,17 +541,16 @@ export const ArcFanDrawer: React.FC<ArcFanDrawerProps> = ({
         })}
       </div>
 
-      {/* Slim arc scrub indicator + gesture hint with iOS home-bar safe area */}
-      <div className="flex w-full max-w-md flex-col items-center gap-1.5 px-6 pb-[max(0.875rem,env(safe-area-inset-bottom))] sm:pb-4">
-        <div className="relative h-1 w-40 overflow-hidden rounded-full bg-[#c8a96e]/15">
+      {/* Slim arc scrub indicator + gesture hint cleanly layered above outer fan wings */}
+      <div className="relative z-20 flex w-full flex-col items-center gap-1.5 bg-gradient-to-t from-[#0d111a] via-[#0d111a]/92 to-transparent px-6 pt-3 pb-[max(1rem,calc(env(safe-area-inset-bottom)+0.35rem))] sm:pb-4">
+        <div className="relative h-1 w-40 overflow-hidden rounded-full bg-[#c8a96e]/18">
           <div
-            className="absolute top-0 h-full w-10 rounded-full bg-[#c8a96e]/75"
-            style={{
-              left: `${scrollRatio * (100 - 25)}%`,
-            }}
+            ref={scrubThumbRef}
+            className="absolute top-0 h-full w-10 rounded-full bg-[#c8a96e]/80"
+            style={{ left: '37.5%' }}
           />
         </div>
-        <p className="text-center text-[11px] text-[#848b99]">
+        <p className="text-center text-[11px] text-[#98a0af]">
           左右滑动或滚轮浏览牌扇 · 向上拖出或点击抽牌 · 余 <span className="tabular-nums">{remainingCardIds.length}</span> 张
         </p>
       </div>

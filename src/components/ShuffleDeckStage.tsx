@@ -230,7 +230,8 @@ export const ShuffleDeckStage: React.FC<ShuffleDeckStageProps> = ({
           onPointerMove={handleDeckPointerMove}
           onPointerUp={handleDeckPointerUp}
           onPointerCancel={handleDeckPointerUp}
-          className="relative flex h-full max-h-[480px] min-h-[290px] w-full max-w-[680px] touch-none cursor-grab items-center justify-center active:cursor-grabbing"
+          onContextMenu={(e) => e.preventDefault()}
+          className="no-callout relative flex h-full max-h-[480px] min-h-[290px] w-full max-w-[680px] touch-none cursor-grab items-center justify-center select-none active:cursor-grabbing"
           title="按住牌堆在桌面划动即可手动搅牌"
         >
           {/* Subtle inlaid brass compass ring on reading table */}

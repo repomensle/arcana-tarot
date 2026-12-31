@@ -167,7 +167,7 @@ export const SpreadBoard: React.FC<SpreadBoardProps> = ({
                           }
                     }
                     transition={{ type: 'spring', stiffness: 280, damping: 24 }}
-                    className={`flex aspect-[2/3] w-full flex-col items-center justify-center rounded-[10px] border border-dashed bg-[#101521]/45 p-1.5 text-center transition-colors ${
+                    className={`tarot-card-radius flex aspect-[2/3] w-full flex-col items-center justify-center border border-dashed bg-[#101521]/45 p-1.5 text-center transition-colors ${
                       isNextTarget ? 'bg-[#171e2f]/70' : ''
                     }`}
                   >

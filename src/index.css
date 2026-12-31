@@ -22,6 +22,20 @@
   -webkit-tap-highlight-color: transparent;
 }
 
+/* Concentric circular corner radius matching 2:3 Art Nouveau tarot card borders at every scale */
+.tarot-card-radius {
+  border-radius: 5.2% / 3.4667%;
+}
+
+/* Prevent iOS Safari / PWA long-press "Save to Photos" callout on interactive cards & decks */
+.no-callout,
+.no-callout img {
+  -webkit-touch-callout: none;
+  -webkit-user-select: none;
+  user-select: none;
+  -webkit-user-drag: none;
+}
+
 html,
 body,
 #root {

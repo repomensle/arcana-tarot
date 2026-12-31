@@ -55,14 +55,17 @@ export const TarotCardBack: React.FC<CardBackProps> = ({
     <div
       onPointerMove={handlePointerMove}
       onPointerLeave={() => interactiveSheen && setSheen((s) => ({ ...s, active: false }))}
-      className={`relative aspect-[2/3] w-full overflow-hidden rounded-[12px] border border-[#c8a96e]/40 bg-[#141a28] ring-1 ring-inset ring-white/[0.06] ${CARD_SHADOW_CLASS[shadowMode]} select-none ${className}`}
+      onContextMenu={(e) => e.preventDefault()}
+      className={`no-callout tarot-card-radius relative aspect-[2/3] w-full overflow-hidden border bg-[#141a28] ${
+        backUrl ? 'border-[#d6be90]/32' : 'border-[#c8a96e]/40 ring-1 ring-inset ring-white/[0.06]'
+      } ${CARD_SHADOW_CLASS[shadowMode]} select-none ${className}`}
     >
       {backUrl ? (
         <img
           src={backUrl}
           alt="塔罗牌背"
           draggable={false}
-          className="h-full w-full object-cover"
+          className="pointer-events-none h-full w-full object-cover select-none"
         />
       ) : (
         <div className="relative flex h-full w-full items-center justify-center bg-[radial-gradient(circle_at_50%_38%,#1d2538_0%,#111622_65%,#0b0e16_100%)] p-[7%]">
@@ -178,7 +181,10 @@ export const TarotCardFront: React.FC<CardFrontProps> = ({
 
   return (
     <div
-      className={`relative aspect-[2/3] w-full overflow-hidden rounded-[12px] border border-[#c8a96e]/48 bg-[#151a26] ring-1 ring-inset ring-white/[0.06] ${CARD_SHADOW_CLASS[shadowMode]} select-none ${className}`}
+      onContextMenu={(e) => e.preventDefault()}
+      className={`no-callout tarot-card-radius relative aspect-[2/3] w-full overflow-hidden border bg-[#151a26] ${
+        artworkUrl ? 'border-[#d6be90]/34' : 'border-[#c8a96e]/48 ring-1 ring-inset ring-white/[0.06]'
+      } ${CARD_SHADOW_CLASS[shadowMode]} select-none ${className}`}
     >
       {/* Artwork / Placeholder layer (rotates 180deg when reversed so physical orientation is faithful) */}
       <div
@@ -207,7 +213,7 @@ export const TarotCardFront: React.FC<CardFrontProps> = ({
                 markImageReady(artworkUrl);
                 setImgLoaded(true);
               }}
-              className={`h-full w-full object-cover transition-opacity duration-200 ${
+              className={`pointer-events-none h-full w-full object-cover select-none transition-opacity duration-200 ${
                 imgLoaded ? 'opacity-100' : 'opacity-0'
               }`}
             />
